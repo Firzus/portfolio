@@ -28,10 +28,9 @@ jobs:
           run-install: true
       - name: Format, lint and types
         run: vp check
-      - name: Tests on the rendered pages
+      # tests/build-site.ts runs the production build, including translation checks.
+      - name: Build, check translations and test rendered pages
         run: vp test
-      - name: Translations and production build
-        run: vp run build
 
   docker:
     name: Docker image
