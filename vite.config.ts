@@ -20,6 +20,9 @@ export default defineConfig({
         // React's plugin must come after TanStack Start's.
         viteReact(),
       ],
+  build: {
+    reportCompressedSize: false,
+  },
   fmt: {
     ignorePatterns: ignored,
   },
