@@ -2,6 +2,10 @@
 .github
 .agents
 .claude
+AGENTS.md
+orca.yaml
+scripts
+tests
 node_modules
 .output
 .nitro
