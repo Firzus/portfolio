@@ -13,6 +13,8 @@ const manifest = JSON.parse(await readFile(join(root, "package.json"), "utf8")) 
 const checkScript = manifest.scripts["check:translations"] ?? "";
 
 const run = promisify(exec);
+// Concurrent CLI processes can approach the default five-second timeout on CI.
+const cliOptions = { concurrent: true, timeout: 15_000 };
 
 /** Runs the translation check on a copy of the messages, after `edit` changes the English ones. */
 async function checkWithEnglish(edit: (messages: Record<string, string>) => void): Promise<number> {
@@ -49,14 +51,14 @@ test("the build runs the translation check first", () => {
   expect(manifest.scripts.build).toMatch(/^vp run check:translations && /);
 });
 
-test.concurrent("the translation check passes on complete messages", async () => {
+test("the translation check passes on complete messages", cliOptions, async () => {
   expect(await checkWithEnglish(() => {})).toBe(0);
 });
 
-test.concurrent("the translation check fails on a missing translation", async () => {
+test("the translation check fails on a missing translation", cliOptions, async () => {
   expect(await checkWithEnglish((messages) => delete messages.job_title)).not.toBe(0);
 });
 
-test.concurrent("the translation check fails on an empty translation", async () => {
+test("the translation check fails on an empty translation", cliOptions, async () => {
   expect(await checkWithEnglish((messages) => (messages.job_title = ""))).not.toBe(0);
 });
