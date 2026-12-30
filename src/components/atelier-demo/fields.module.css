@@ -1,0 +1,59 @@
+.control {
+  height: calc(var(--spacing) * 6);
+  border-radius: var(--radius-sm);
+  border-width: 1px;
+  border-color: var(--color-editor-line);
+  background-color: var(--color-editor-control);
+  padding-inline: calc(var(--spacing) * 1.5);
+  color: var(--color-editor-ink);
+  &:hover {
+    @media (hover: hover) {
+      background-color: var(--color-editor-control-hover);
+    }
+  }
+}
+.row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+.indented {
+  grid-column: span 2 / span 2;
+  padding-left: calc(var(--spacing) * 3);
+}
+.label {
+  grid-column: span 2 / span 2;
+}
+.field {
+  grid-column: span 3 / span 3;
+  min-width: 0;
+}
+.staticValue {
+  display: flex;
+  align-items: center;
+  &:hover {
+    @media (hover: hover) {
+      background-color: var(--color-editor-control);
+    }
+  }
+}
+.popup {
+  border-color: var(--color-editor-line);
+  background-color: var(--color-editor-card);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-editor-ink);
+}
+.option[data-highlighted] {
+  background-color: var(--color-editor-control-hover);
+}
+.input {
+  width: 100%;
+  background-color: var(--color-editor-field);
+  &:hover {
+    @media (hover: hover) {
+      background-color: var(--color-editor-field);
+    }
+  }
+}

@@ -1,152 +1,88 @@
-@import "tailwindcss";
+@import "@ui-sdk/core/layer.css";
+@import "./theme.css";
 @import "lenis/dist/lenis.css";
-
-/* Vendored skills contain demo markup that would otherwise add unused utilities. .claude/skills
-   links to the same skills. */
-@source not "../../.agents";
-@source not "../../.claude";
-
-/*
- * Rubik, served with the site (latin subset only) rather than from a font CDN: no third-party
- * request, and the page head preloads it. SIL Open Font License.
- */
-@font-face {
-  font-family: "Rubik";
-  font-style: normal;
-  font-weight: 300 900;
-  font-display: swap;
-  src: url("/fonts/rubik.woff2") format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/*
- * The Encre palette: one family of blues and violets, from a violet-black field to a soft violet
- * accent. Components use the semantic names only (bg-ground, text-ink, border-line…), so the
- * whole site changes theme from this block.
- */
-@theme {
-  /* Removes Tailwind's default palette: a color utility only works once its
-     token is declared below, which keeps components on the site's theme. */
-  --color-*: initial;
-
-  /* Behind the framed column. */
-  --color-field: #08070e;
-  /* The column itself. */
-  --color-ground: #0c0b14;
-  /* A raised area inside the column. */
-  --color-surface: #14121f;
-  --color-ink: #ece9f5;
-  --color-muted: #a29db3;
-  --color-accent: #9d8cff;
-  /* Text set on the accent. */
-  --color-accent-ink: #0c0a1a;
-  --color-focus: #9d8cff;
-  /* Hairlines framing the column and its bands: the ink at low opacity. */
-  --color-line: rgb(236 233 245 / 0.08);
-  /* Saturated violet field behind the hero pictures and the intent icons. */
-  --color-deep: #2a1b8f;
-  /* Fill of the menu's liquid pill. Opaque on purpose: the goo filter thresholds alpha, so a
-     translucent fill would vanish. */
-  --color-pill: #221f33;
-
-  /* Unity's dark Editor skin, for the reproduction of Atelier's Inspector: the window behind the
-     node cards, the cards and the recess of a nested node, the dropdowns and text fields, the
-     hairlines and the two text tones. Running is Atelier's own wash for the node being played. */
-  --color-editor-window: #202020;
-  --color-editor-card: #3c3c3c;
-  --color-editor-card-hover: #454545;
-  --color-editor-recess: #2e2e2e;
-  --color-editor-control: #515151;
-  --color-editor-control-hover: #5a5a5a;
-  --color-editor-field: #1c1c1c;
-  --color-editor-line: #262626;
-  --color-editor-ink: #d2d2d2;
-  --color-editor-muted: #b0b0b0;
-  --color-editor-running: rgb(99 218 123 / 0.22);
-
-  /* Atelier's own brand colours, from its brand kit, for its project page only: the signature
-     gradient runs from hot red to violet and ends in deep violet; paper is its light ink. */
-  --color-atelier-red: #ff5140;
-  --color-atelier-ember: #e63a2e;
-  --color-atelier-violet: #5b3fa8;
-  --color-atelier-deep: #31215f;
-  --color-atelier-paper: #f4f1ec;
-
-  --font-sans: "Rubik", system-ui, sans-serif;
-  --font-display: "Rubik", system-ui, sans-serif;
-  /* Headings sit between semibold and bold, which Rubik's variable weight allows. */
-  --font-weight-heading: 650;
-
-  /* Links of the full-screen phone menu, the largest type that keeps the longest label on one
-     line down to a 320px screen. */
-  --text-menu: clamp(2.5rem, 14vw, 4.5rem);
-  --text-menu--line-height: 1;
-  --text-menu--letter-spacing: -0.03em;
-  --text-display: clamp(2.25rem, 1.2rem + 4.4vw, 4.75rem);
-  --text-display--line-height: 0.94;
-  --text-display--letter-spacing: -0.025em;
-  --text-head: clamp(1.875rem, 1.35rem + 1.5vw, 2.75rem);
-  --text-head--line-height: 1.04;
-  --text-head--letter-spacing: -0.025em;
-  --text-lead: clamp(1.125rem, 1.02rem + 0.35vw, 1.3125rem);
-  --text-lead--line-height: 1.35;
-  --text-body: clamp(1rem, 0.96rem + 0.15vw, 1.09375rem);
-  --text-body--line-height: 1.55;
-  --text-small: 0.875rem;
-  --text-small--line-height: 1.45;
-  /* Titles of cards and of other items in a grid or list. */
-  --text-title: 1.375rem;
-  --text-title--line-height: 1.25;
-  --text-title--letter-spacing: -0.015em;
-  /* Navigation, footer links and other secondary lines. */
-  --text-caption: 0.8125rem;
-  --text-caption--line-height: 1.4;
-  --text-label: 0.6875rem;
-  --text-label--line-height: 1.35;
-  --text-label--letter-spacing: 0.14em;
-
-  /* Shape of the project pictures, and of the smaller tiles beside the hero. */
-  --aspect-picture: 16 / 10;
-  --aspect-tile: 4 / 3;
-
-  /* Width of the framed column. */
-  --container-column: 88rem;
-}
-
-/*
- * Shader colours, read by the scripts of components/motion/shaders rather than by utilities,
- * hence `static`: Tailwind would otherwise drop them as unused. The hero and the intent icons
- * flow from the ground through deep, mid and bright; the primary button folds light and dark
- * around the accent, its darkest fold keeping 6:1 or more against the button text.
- */
-@theme static {
-  --color-shader-mid: #4b3df0;
-  --color-shader-bright: #a48bff;
-  --color-shader-button-dark: #8f7cff;
-  --color-shader-button-light: #cfc5ff;
-  --color-shader-button-fold: #9483ff;
-}
-
-/* Applies once the head script has marked the document as scripted, before the first paint. */
-@custom-variant js (html.js &);
-@custom-variant no-js (html:not(.js) &);
-
+@layer base, components;
 @layer base {
-  ::selection {
-    @apply bg-accent text-accent-ink;
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
   }
-  :focus-visible {
-    @apply outline-2 outline-offset-2 outline-focus;
+  html {
+    line-height: 1.5;
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
-  /* Tailwind v4 leaves buttons on the default arrow; every button here acts like a link. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font: inherit;
+  }
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+  ol,
+  ul {
+    list-style: none;
+  }
+  img,
+  svg,
+  video,
+  canvas {
+    display: block;
+    vertical-align: middle;
+  }
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background-color: transparent;
+    border-radius: 0;
+  }
+  pre,
+  code {
+    font-family: var(--font-mono);
+    font-size: 1em;
+  }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
   }
+  [hidden]:not([hidden="until-found"]) {
+    display: none !important;
+  }
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 }
-
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
 /*
  * Scrollbars: inner scroll areas, and the page wherever the drop bar is not used (touch screens,
  * no scripts), get a thin bar in the ink. With the drop bar (components/motion/ScrollBar.tsx) the
@@ -155,7 +91,7 @@
 html,
 html * {
   scrollbar-width: thin;
-  scrollbar-color: --alpha(var(--color-ink) / 30%) transparent;
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 30%, transparent) transparent;
 }
 html.custom-scroll {
   scrollbar-width: none;
@@ -167,7 +103,7 @@ html.custom-scroll::-webkit-scrollbar {
 @media (prefers-reduced-motion: no-preference) {
   [data-slot="scrollbar-thumb"] {
     transition-property: opacity, background-color, width;
-    transition-duration: 300ms;
+    transition-duration: var(--duration-medium);
   }
 }
 
@@ -197,14 +133,14 @@ html {
 
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root) {
-    animation: page-sink 750ms cubic-bezier(0.65, 0, 0.15, 1) both;
+    animation: page-sink var(--duration-sink) var(--ease-spread) both;
   }
   ::view-transition-new(root) {
-    animation: page-spread 850ms cubic-bezier(0.65, 0, 0.15, 1) both;
+    animation: page-spread var(--duration-spread) var(--ease-spread) both;
   }
   ::view-transition-group(project-hero) {
-    animation-duration: 850ms;
-    animation-timing-function: cubic-bezier(0.65, 0, 0.15, 1);
+    animation-duration: var(--duration-spread);
+    animation-timing-function: var(--ease-spread);
   }
   ::view-transition-old(project-hero),
   ::view-transition-new(project-hero) {
@@ -261,7 +197,7 @@ html {
   transform-box: view-box;
   transform-origin: 100px 100px;
   animation-name: loader-orbit;
-  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  animation-timing-function: var(--ease-orbit);
   animation-iteration-count: infinite;
 }
 /* Each drop orbits at its own pace and phase, so they keep meeting and parting. */
@@ -313,11 +249,11 @@ html {
 /* Icon and step drops keep changing shape like a drop of ink, each one out of step with its
    neighbours. */
 [data-drop] {
-  border-radius: 46% 54% 58% 42% / 44% 46% 54% 56%;
+  border-radius: var(--shape-drop-1);
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-drop] {
-    animation: drop-shape 9s ease-in-out infinite alternate;
+    animation: drop-shape var(--duration-drop) ease-in-out infinite alternate;
   }
   :is([data-intent], [data-step]):nth-child(5n + 2) [data-drop] {
     animation-delay: -2.3s;
@@ -334,16 +270,16 @@ html {
 }
 @keyframes drop-shape {
   0% {
-    border-radius: 46% 54% 58% 42% / 44% 46% 54% 56%;
+    border-radius: var(--shape-drop-1);
   }
   33% {
-    border-radius: 58% 42% 44% 56% / 52% 60% 40% 48%;
+    border-radius: var(--shape-drop-2);
   }
   66% {
-    border-radius: 40% 60% 52% 48% / 60% 42% 58% 40%;
+    border-radius: var(--shape-drop-3);
   }
   100% {
-    border-radius: 54% 46% 40% 60% / 42% 54% 46% 58%;
+    border-radius: var(--shape-drop-4);
   }
 }
 
@@ -380,13 +316,13 @@ html {
   translate: 0 0;
   rotate: -45deg;
 }
-[data-slot="dialog-popup"][data-starting-style] [data-slot="menu-icon"] > span:first-child,
-[data-slot="dialog-popup"][data-ending-style] [data-slot="menu-icon"] > span:first-child {
+[data-slot="dialog-content"][data-starting-style] [data-slot="menu-icon"] > span:first-child,
+[data-slot="dialog-content"][data-ending-style] [data-slot="menu-icon"] > span:first-child {
   translate: 0 -3px;
   rotate: 0deg;
 }
-[data-slot="dialog-popup"][data-starting-style] [data-slot="menu-icon"] > span:last-child,
-[data-slot="dialog-popup"][data-ending-style] [data-slot="menu-icon"] > span:last-child {
+[data-slot="dialog-content"][data-starting-style] [data-slot="menu-icon"] > span:last-child,
+[data-slot="dialog-content"][data-ending-style] [data-slot="menu-icon"] > span:last-child {
   translate: 0 3px;
   rotate: 0deg;
 }
@@ -399,52 +335,52 @@ html {
     scale: 0.55 1;
   }
 }
-[data-slot="dialog-popup"] {
+[data-slot="dialog-content"] {
   clip-path: circle(150% at calc(100% - 3rem) 2rem);
 }
-[data-slot="dialog-popup"][data-starting-style],
-[data-slot="dialog-popup"][data-ending-style] {
+[data-slot="dialog-content"][data-starting-style],
+[data-slot="dialog-content"][data-ending-style] {
   clip-path: circle(0% at calc(100% - 3rem) 2rem);
 }
 @media (prefers-reduced-motion: no-preference) {
   /* The lines close up first, then turn; reversed on the way back. */
   [data-slot="menu-icon"] > span {
     transition:
-      translate 0.2s cubic-bezier(0.65, 0, 0.35, 1) 0.2s,
-      rotate 0.3s cubic-bezier(0.34, 1.4, 0.64, 1),
-      scale 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      translate 0.2s var(--ease-fold) 0.2s,
+      rotate var(--duration-medium) var(--ease-bounce),
+      scale var(--duration-medium) var(--ease-enter);
   }
   [data-slot="menu-icon"][data-state="open"] > span {
     transition:
-      translate 0.2s cubic-bezier(0.65, 0, 0.35, 1) 0.15s,
-      rotate 0.35s cubic-bezier(0.34, 1.4, 0.64, 1) 0.35s,
-      scale 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      translate 0.2s var(--ease-fold) 0.15s,
+      rotate 0.35s var(--ease-bounce) 0.35s,
+      scale var(--duration-medium) var(--ease-enter);
   }
-  [data-slot="dialog-popup"][data-ending-style] [data-slot="menu-icon"] > span {
+  [data-slot="dialog-content"][data-ending-style] [data-slot="menu-icon"] > span {
     transition:
-      rotate 0.25s cubic-bezier(0.65, 0, 0.35, 1),
-      translate 0.2s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+      rotate 0.25s var(--ease-fold),
+      translate 0.2s var(--ease-fold) 0.2s;
   }
   [data-slot="menu-label"] {
     display: inline-block;
     transition:
-      translate 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.15s,
-      opacity 0.3s ease 0.15s;
+      translate var(--duration-slow) var(--ease-enter) 0.15s,
+      opacity var(--duration-medium) ease 0.15s;
   }
-  [data-slot="dialog-popup"][data-starting-style] [data-slot="menu-label"] {
+  [data-slot="dialog-content"][data-starting-style] [data-slot="menu-label"] {
     translate: 0 0.5rem;
     opacity: 0;
   }
-  [data-slot="dialog-popup"] {
-    transition: clip-path 0.8s cubic-bezier(0.65, 0, 0.15, 1);
+  [data-slot="dialog-content"] {
+    transition: clip-path var(--duration-menu) var(--ease-spread);
   }
-  [data-slot="dialog-popup"][data-ending-style] {
-    transition-duration: 0.55s;
+  [data-slot="dialog-content"][data-ending-style] {
+    transition-duration: var(--duration-dismiss);
   }
   [data-slot="nav-sheet-link"] {
     transition:
-      transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.18s,
-      opacity 0.5s ease 0.18s;
+      transform var(--duration-menu) var(--ease-enter) 0.18s,
+      opacity var(--duration-slow) ease 0.18s;
   }
   li:nth-child(2) > [data-slot="nav-sheet-link"] {
     transition-delay: 0.26s;
@@ -453,20 +389,20 @@ html {
     transition-delay: 0.34s;
   }
   [data-slot="nav-sheet-tools"] {
-    transition: opacity 0.5s ease 0.5s;
+    transition: opacity var(--duration-slow) ease var(--duration-slow);
   }
-  [data-slot="dialog-popup"][data-starting-style] [data-slot="nav-sheet-link"] {
+  [data-slot="dialog-content"][data-starting-style] [data-slot="nav-sheet-link"] {
     transform: translateY(110%);
     opacity: 0;
   }
-  [data-slot="dialog-popup"][data-starting-style] [data-slot="nav-sheet-tools"] {
+  [data-slot="dialog-content"][data-starting-style] [data-slot="nav-sheet-tools"] {
     opacity: 0;
   }
   /* Closing: the links leave together, before the ink drains. */
-  [data-slot="dialog-popup"][data-ending-style] li > [data-slot="nav-sheet-link"] {
+  [data-slot="dialog-content"][data-ending-style] li > [data-slot="nav-sheet-link"] {
     transform: translateY(-40%);
     opacity: 0;
-    transition-duration: 0.3s;
+    transition-duration: var(--duration-medium);
     transition-delay: 0s;
   }
 }
@@ -536,7 +472,7 @@ html.js [data-slot="carousel-viewport"]::-webkit-scrollbar {
   0% {
     scale: 0.8;
     opacity: 0.45;
-    border-radius: 46% 54% 58% 42% / 44% 46% 54% 56%;
+    border-radius: var(--shape-drop-1);
   }
   38%,
   62% {
@@ -547,7 +483,7 @@ html.js [data-slot="carousel-viewport"]::-webkit-scrollbar {
   100% {
     scale: 0.8;
     opacity: 0.45;
-    border-radius: 58% 42% 44% 56% / 52% 60% 40% 48%;
+    border-radius: var(--shape-drop-2);
   }
 }
 @keyframes carousel-drift {

@@ -1,0 +1,8 @@
+@layer components {
+  .mark {
+    height: calc(var(--spacing) * 7);
+    width: auto;
+    overflow: visible;
+    fill: var(--color-ink);
+  }
+}

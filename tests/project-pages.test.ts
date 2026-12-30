@@ -1,3 +1,4 @@
+import { declarations, stylesheets } from "./styles";
 import { parse, type HTMLElement } from "node-html-parser";
 import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 import { startServer, type RunningServer } from "./server";
@@ -352,11 +353,13 @@ describe.each(["/projets/atelier", "/en/projects/atelier"])("%s, Atelier's brand
   });
 
   test("shows the Inspector first and keeps the invitation to try it discreet", async () => {
-    const demo = (await page(path)).querySelector("main [data-atelier-demo]");
+    const html = await page(path);
+    const demo = html.querySelector("main [data-atelier-demo]");
     const first = demo?.querySelector(":scope > *");
     expect(first?.querySelector("[data-atelier-inspector]")).toBeTruthy();
-    expect(demo?.querySelector("[data-demo-hint]")?.getAttribute("class")).toContain(
-      "text-caption",
+    const css = await stylesheets(html, server.origin);
+    expect(declarations(css, demo?.querySelector("[data-demo-hint]"))).toContain(
+      "font-size:var(--text-caption)",
     );
   });
 });

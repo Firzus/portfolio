@@ -1,0 +1,11 @@
+@layer components {
+  .image {
+    aspect-ratio: var(--aspect-picture);
+    width: 100%;
+    border-radius: var(--radius-lg);
+    border-width: 1px;
+    border-color: var(--color-line);
+    background-color: var(--color-surface);
+    object-fit: cover;
+  }
+}

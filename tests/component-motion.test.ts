@@ -1,3 +1,4 @@
+import { stylesheets } from "./styles";
 import { parse, type HTMLElement } from "node-html-parser";
 import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 import { currentNavItem } from "../src/components/navigation";
@@ -22,12 +23,7 @@ async function page(path: string): Promise<HTMLElement> {
 }
 
 async function stylesheet(): Promise<string> {
-  const href = (await page("/"))
-    .querySelectorAll("link[rel=stylesheet]")
-    .map((link) => link.getAttribute("href"))
-    .find(Boolean);
-  expect(href).toBeDefined();
-  return fetchText(href!);
+  return stylesheets(await page("/"), server.origin);
 }
 
 const navigation = [
@@ -121,10 +117,10 @@ describe("the full-screen phone menu", () => {
   test("opens from a closed circle and closes back into it", async () => {
     const css = await stylesheet();
     expect(css).toMatch(
-      /\[data-slot=["']?dialog-popup["']?\]\[data-starting-style\][^{]*\{\s*clip-path:\s*circle\(0/,
+      /\[data-slot=["']?dialog-content["']?\]\[data-starting-style\][^{]*\{\s*clip-path:\s*circle\(0/,
     );
     expect(css).toMatch(
-      /\[data-slot=["']?dialog-popup["']?\]\[data-ending-style\][^{]*\{\s*clip-path:\s*circle\(0/,
+      /\[data-slot=["']?dialog-content["']?\]\[data-ending-style\][^{]*\{\s*clip-path:\s*circle\(0/,
     );
   });
 
@@ -134,8 +130,8 @@ describe("the full-screen phone menu", () => {
       /@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,
       "",
     );
-    expect(css).toMatch(/\[data-slot=["']?dialog-popup["']?\][^{]*\{[^}]*transition/);
-    expect(outside).not.toMatch(/\[data-slot=["']?dialog-popup["']?\][^{]*\{[^}]*transition/);
+    expect(css).toMatch(/\[data-slot=["']?dialog-content["']?\][^{]*\{[^}]*transition/);
+    expect(outside).not.toMatch(/\[data-slot=["']?dialog-content["']?\][^{]*\{[^}]*transition/);
     expect(outside).not.toMatch(/\[data-slot=["']?nav-sheet-link["']?\][^{]*\{[^}]*transition/);
     expect(outside).not.toMatch(/\[data-slot=["']?nav-sheet-tools["']?\][^{]*\{[^}]*transition/);
   });
@@ -149,7 +145,7 @@ describe("the phone menu's button", () => {
     );
     // While the sheet comes in or goes out, the close button's icon is still the two lines.
     expect(css).toMatch(
-      /\[data-slot=["']?dialog-popup["']?\]\[data-starting-style\][^{]*\[data-slot=["']?menu-icon["']?\][^{]*\{[^}]*rotate:\s*0/,
+      /\[data-slot=["']?dialog-content["']?\]\[data-starting-style\][^{]*\[data-slot=["']?menu-icon["']?\][^{]*\{[^}]*rotate:\s*0/,
     );
   });
 

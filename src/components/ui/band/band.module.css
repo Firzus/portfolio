@@ -1,0 +1,10 @@
+@layer components {
+  .band {
+    border-bottom-width: 1px;
+    border-color: var(--color-line);
+    padding-block: calc(var(--spacing) * 14);
+    @media (width >= 48rem) {
+      padding-block: calc(var(--spacing) * 20);
+    }
+  }
+}

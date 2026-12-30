@@ -1,22 +1,20 @@
-import { Select as SelectPrimitive } from "@base-ui/react/select";
+import styles from "./select.module.css";
+import { SelectTrigger as Primitive, SelectValue } from "@ui-sdk/react/select";
+import type { ComponentProps } from "react";
 import { NavArrowDown } from "iconoir-react";
 import { cn } from "../../../lib/utils";
 
 /** The button that shows the chosen value and opens the list. */
-export function SelectTrigger({ className, ...props }: SelectPrimitive.Trigger.Props) {
+export function SelectTrigger({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof Primitive>, "className"> & { className?: string }) {
   return (
-    <SelectPrimitive.Trigger
-      data-slot="select-trigger"
-      className={cn(
-        "flex w-full items-center justify-between gap-2 rounded-md border border-line bg-surface px-2 text-left select-none",
-        className,
-      )}
-      {...props}
-    >
-      <SelectPrimitive.Value className="truncate" />
-      <SelectPrimitive.Icon className="shrink-0">
-        <NavArrowDown aria-hidden="true" className="size-3.5" />
-      </SelectPrimitive.Icon>
-    </SelectPrimitive.Trigger>
+    <Primitive data-slot="select-trigger" className={cn(styles.trigger, className)} {...props}>
+      <SelectValue className={styles.value} />
+      <span className={styles.arrow}>
+        <NavArrowDown aria-hidden="true" className={styles.icon} />
+      </span>
+    </Primitive>
   );
 }

@@ -1,3 +1,4 @@
+import styles from "./ErrorPage.module.css";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { CloudXmark, Refresh, WarningTriangle } from "iconoir-react";
 import { useEffect, useState } from "react";
@@ -40,11 +41,11 @@ export function ErrorPage({ error }: ErrorComponentProps) {
       kind={kind}
       code={
         kind === "offline" ? (
-          <CloudXmark className="size-20 md:size-24" />
+          <CloudXmark className={styles.icon} />
         ) : kind === "updated" ? (
-          <Refresh className="size-20 md:size-24" />
+          <Refresh className={styles.icon} />
         ) : (
-          <WarningTriangle className="size-20 md:size-24" />
+          <WarningTriangle className={styles.icon} />
         )
       }
       title={texts.title}

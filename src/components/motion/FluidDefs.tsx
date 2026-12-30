@@ -1,3 +1,4 @@
+import styles from "./FluidDefs.module.css";
 /**
  * The SVG filters of the liquid effects, rendered once per document; elements point at them with
  * `filter: url(#…)`. The goo filter blurs, then thresholds alpha hard, so two nearby shapes merge
@@ -5,7 +6,7 @@
  */
 export function FluidDefs() {
   return (
-    <svg aria-hidden="true" width="0" height="0" className="absolute">
+    <svg aria-hidden="true" width="0" height="0" className={styles.definitions}>
       <defs>
         <filter id="fluid-goo" colorInterpolationFilters="sRGB">
           <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur" />

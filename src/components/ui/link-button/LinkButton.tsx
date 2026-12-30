@@ -1,3 +1,4 @@
+import styles from "./link-button.module.css";
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
 import { useMemo } from "react";
@@ -7,25 +8,21 @@ import { useMagnetic } from "../../motion/fluid";
 import { ShaderLayer, useHover } from "../../motion/shaders/ShaderLayer";
 import { NewTabNote } from "../new-tab-note";
 
-export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap transition-colors motion-reduce:transition-none",
-  {
-    variants: {
-      variant: {
-        /** The main action of a section. LinkButton also draws it on a live accent shader. */
-        solid:
-          "relative isolate overflow-hidden bg-accent text-accent-ink hover:bg-ink hover:text-ground",
-        /** A secondary action beside the main one. */
-        outline: "border border-ink/12 text-ink hover:border-ink/30",
-      },
-      size: {
-        md: "h-11 px-5 text-small",
-        sm: "h-9 px-3.5 text-caption",
-      },
+export const buttonVariants = cva(styles.button, {
+  variants: {
+    variant: {
+      /** The main action of a section. LinkButton also draws it on a live accent shader. */
+      solid: styles.solid,
+      /** A secondary action beside the main one. */
+      outline: styles.outline,
     },
-    defaultVariants: { variant: "solid", size: "md" },
+    size: {
+      md: styles.md,
+      sm: styles.sm,
+    },
   },
-);
+  defaultVariants: { variant: "solid", size: "md" },
+});
 
 export type LinkButtonProps = React.ComponentProps<"a"> & VariantProps<typeof buttonVariants>;
 
@@ -76,12 +73,8 @@ export function LinkButton({
     >
       {solid ? (
         <>
-          <ShaderLayer scene="button" hover={hover} className="-z-10" />
-          <span
-            data-slot="link-button-label"
-            data-magnetic-inner
-            className="inline-flex items-center gap-2"
-          >
+          <ShaderLayer scene="button" hover={hover} className={styles.shader} />
+          <span data-slot="link-button-label" data-magnetic-inner className={styles.label}>
             {children}
             {isExternal(props.href) && <NewTabNote />}
           </span>

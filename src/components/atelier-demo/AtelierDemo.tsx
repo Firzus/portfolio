@@ -1,3 +1,4 @@
+import styles from "./AtelierDemo.module.css";
 import {
   Clock,
   Cube,
@@ -203,28 +204,20 @@ export function AtelierDemo({ className }: { className?: string }) {
       tabIndex={-1}
       onKeyDown={(event) => onKey(event, "Pressed")}
       onKeyUp={(event) => onKey(event, "Released")}
-      className={cn("flex flex-col gap-3 outline-none", className)}
+      className={cn(styles.demo, className)}
     >
       {/* Shown like a capture of the editor window; that it also runs is left for the reader to
           find, with one quiet line under it. */}
-      <div className="overflow-hidden rounded-xl bg-editor-window shadow-2xl ring-1 ring-ink/10">
-        <div
-          lang="en"
-          className="flex h-9 items-center gap-2 border-b border-editor-line px-3 text-caption text-editor-muted"
-        >
-          <AtelierMark className="size-3.5 text-atelier-red" />
-          <span className="font-medium text-editor-ink">{editorLabels.inspector}</span>
-          <span className="ml-auto">{editorLabels.behaviour}</span>
+      <div className={styles.window}>
+        <div lang="en" className={styles.toolbar}>
+          <AtelierMark className={styles.logo} />
+          <span className={styles.title}>{editorLabels.inspector}</span>
+          <span className={styles.actions}>{editorLabels.behaviour}</span>
         </div>
         {/* data-ui tells the design inspector (inspect.mjs) this reproduces an interface: it
           counts as a picture and keeps Unity's own sizes, labels and lines. */}
-        <div
-          data-atelier-inspector
-          data-ui
-          lang="en"
-          className="flex flex-col gap-2 p-3 text-caption text-editor-ink"
-        >
-          <p className="text-label text-editor-muted uppercase">{editorLabels.whenHeading}</p>
+        <div data-atelier-inspector data-ui lang="en" className={styles.inspector}>
+          <p className={styles.label}>{editorLabels.whenHeading}</p>
           <NodeCard
             title={editorLabels.onInputButton}
             summary={behaviour.on}
@@ -253,11 +246,11 @@ export function AtelierDemo({ className }: { className?: string }) {
             />
           </NodeCard>
 
-          <div className="mt-1 flex items-center justify-between">
-            <p className="text-label text-editor-muted uppercase">{editorLabels.thenHeading}</p>
-            <div className="flex items-center gap-1">
-              <span className="flex items-center gap-1 rounded-sm bg-editor-card px-1.5 py-0.5 text-editor-muted">
-                <Prohibition aria-hidden="true" className="size-3.5" />
+          <div className={styles.fields}>
+            <p className={styles.label}>{editorLabels.thenHeading}</p>
+            <div className={styles.controls}>
+              <span className={styles.action}>
+                <Prohibition aria-hidden="true" className={styles.icon} />
                 {editorLabels.ignore}
               </span>
               <button
@@ -265,9 +258,9 @@ export function AtelierDemo({ className }: { className?: string }) {
                 onClick={fire}
                 aria-label={m.demo_run()}
                 lang={getLocale()}
-                className="grid size-6 place-items-center rounded-sm bg-editor-card hover:bg-editor-card-hover"
+                className={styles.reset}
               >
-                <Play aria-hidden="true" className="size-3.5" />
+                <Play aria-hidden="true" className={styles.icon} />
               </button>
             </div>
           </div>
@@ -304,11 +297,8 @@ export function AtelierDemo({ className }: { className?: string }) {
           onReset={resetScene}
         />
       </div>
-      <p data-demo-hint className="flex items-center gap-2 text-caption text-muted">
-        <span
-          aria-hidden="true"
-          className="size-1.5 shrink-0 rounded-full bg-accent motion-safe:animate-pulse"
-        />
+      <p data-demo-hint className={styles.status}>
+        <span aria-hidden="true" className={styles.light} />
         {m.demo_hint({ key: keyName })}
       </p>
     </div>
@@ -333,8 +323,8 @@ function InstructionFields({
     case "Check Conditions":
       return (
         <>
-          <div className="flex items-center justify-between">
-            <p id={modeLabel} className="text-label text-editor-muted uppercase">
+          <div className={styles.mode}>
+            <p id={modeLabel} className={styles.label}>
               {editorLabels.ifHeading}
             </p>
             <ToggleGroup
@@ -344,12 +334,12 @@ function InstructionFields({
                 const mode = value[0];
                 if (mode === "All" || mode === "Any") onChange({ mode });
               }}
-              className="bg-editor-recess"
+              className={styles.toggle}
             >
-              <ToggleGroupItem value="All" className="data-pressed:bg-editor-control">
+              <ToggleGroupItem value="All" className={styles.option}>
                 {editorLabels.all}
               </ToggleGroupItem>
-              <ToggleGroupItem value="Any" className="data-pressed:bg-editor-control">
+              <ToggleGroupItem value="Any" className={styles.option}>
                 {editorLabels.any}
               </ToggleGroupItem>
             </ToggleGroup>

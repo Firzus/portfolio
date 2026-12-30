@@ -1,3 +1,4 @@
+import styles from "./carousel.module.css";
 import type * as React from "react";
 import { createContext, use, useCallback, useMemo, useRef, useState } from "react";
 import { prefersReducedMotion } from "../../../lib/motion";
@@ -66,7 +67,7 @@ export function Carousel({ count, className, children, ...props }: CarouselProps
   const state = useMemo(() => ({ index, count, viewport, sync, go }), [index, count, sync, go]);
   return (
     <CarouselContext value={state}>
-      <div data-slot="carousel" role="region" className={cn("relative", className)} {...props}>
+      <div data-slot="carousel" role="region" className={cn(styles.root, className)} {...props}>
         {children}
       </div>
     </CarouselContext>

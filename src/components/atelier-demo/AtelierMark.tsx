@@ -1,3 +1,4 @@
+import styles from "./AtelierMark.module.css";
 import { useId } from "react";
 import type * as React from "react";
 import { cn } from "../../lib/utils";
@@ -14,7 +15,7 @@ export function AtelierMark({ className, ...props }: React.ComponentProps<"svg">
       data-slot="atelier-mark"
       aria-hidden="true"
       viewBox="0 0 100 100"
-      className={cn("shrink-0", className)}
+      className={cn(styles.mark, className)}
       {...props}
     >
       <mask id={seams}>

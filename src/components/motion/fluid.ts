@@ -1,3 +1,4 @@
+import { motion } from "../../styles/motion";
 import gsap from "gsap";
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { hasFinePointer, prefersReducedMotion } from "../../lib/motion";
@@ -13,8 +14,6 @@ import { hasFinePointer, prefersReducedMotion } from "../../lib/motion";
 
 const fluid = () => hasFinePointer() && !prefersReducedMotion();
 
-const settle = "elastic.out(1, 0.45)";
-
 /**
  * Pulls the element toward the pointer while it is over it, its `[data-magnetic-inner]` content a
  * little further so it lags like a drop, and lets both spring back on leave.
@@ -26,10 +25,10 @@ export function useMagnetic<T extends HTMLElement>(strength = 0.3) {
     if (!el || !fluid()) return;
     const inner = el.querySelector<HTMLElement>("[data-magnetic-inner]");
     const moving = inner ? [el, inner] : [el];
-    const x = gsap.quickTo(el, "x", { duration: 0.5, ease: "power3.out" });
-    const y = gsap.quickTo(el, "y", { duration: 0.5, ease: "power3.out" });
-    const ix = inner && gsap.quickTo(inner, "x", { duration: 0.7, ease: "power3.out" });
-    const iy = inner && gsap.quickTo(inner, "y", { duration: 0.7, ease: "power3.out" });
+    const x = gsap.quickTo(el, "x", { ...motion.magnet });
+    const y = gsap.quickTo(el, "y", { ...motion.magnet });
+    const ix = inner && gsap.quickTo(inner, "x", { ...motion.magnetInner });
+    const iy = inner && gsap.quickTo(inner, "y", { ...motion.magnetInner });
     const move = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
       const dx = e.clientX - (r.left + r.width / 2);
@@ -40,7 +39,7 @@ export function useMagnetic<T extends HTMLElement>(strength = 0.3) {
       iy?.(dy * strength * 0.5);
     };
     const leave = () => {
-      gsap.to(moving, { x: 0, y: 0, duration: 1, ease: settle, overwrite: true });
+      gsap.to(moving, { x: 0, y: 0, ...motion.settle, overwrite: true });
     };
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", leave);
@@ -74,7 +73,7 @@ export function useLiquidPill(list: RefObject<HTMLElement | null>, items: string
     const place = (index: number, animate: boolean) => {
       const target = targets()[index];
       if (!target) {
-        gsap.to(shapes, { opacity: 0, duration: 0.2, overwrite: true });
+        gsap.to(shapes, { opacity: 0, ...motion.pillFade, overwrite: true });
         return;
       }
       const base = root.getBoundingClientRect();
@@ -90,8 +89,8 @@ export function useLiquidPill(list: RefObject<HTMLElement | null>, items: string
         gsap.set(shapes, { ...to, overwrite: true });
         return;
       }
-      gsap.to(lead, { ...to, duration: 0.45, ease: "power3.out", overwrite: true });
-      gsap.to(trail, { ...to, duration: 0.75, ease: "elastic.out(1, 0.7)", overwrite: true });
+      gsap.to(lead, { ...to, ...motion.pillLead, overwrite: true });
+      gsap.to(trail, { ...to, ...motion.pillTrail, overwrite: true });
     };
     // Where the pill rests: on the item under the pointer or the keyboard focus, so a change of
     // current item meanwhile (a click that scrolls to a section) does not pull it away.
@@ -158,7 +157,7 @@ export function usePour() {
       gsap.fromTo(
         fill,
         { clipPath: `circle(0% at ${pos})` },
-        { clipPath: `circle(150% at ${pos})`, duration: 0.9, ease: "power3.out", overwrite: true },
+        { clipPath: `circle(150% at ${pos})`, ...motion.pour, overwrite: true },
       );
     },
     onPointerLeave: (e: ReactPointerEvent<HTMLElement>) => {
@@ -166,8 +165,7 @@ export function usePour() {
       if (!fill || !fluid()) return;
       gsap.to(fill, {
         clipPath: `circle(0% at ${pos})`,
-        duration: 0.6,
-        ease: "power2.inOut",
+        ...motion.drain,
         overwrite: true,
       });
     },
@@ -216,8 +214,7 @@ export function useRipple<T extends HTMLElement>() {
       el.style.filter = "url(#fluid-ripple)";
       gsap.to(state, {
         scale: 22,
-        duration: 0.5,
-        ease: "power2.out",
+        ...motion.ripple,
         onUpdate: apply,
         overwrite: "auto",
       });
@@ -225,25 +222,23 @@ export function useRipple<T extends HTMLElement>() {
       drift = gsap.to(state, {
         fx: 0.02,
         fy: 0.012,
-        duration: 2.4,
-        ease: "sine.inOut",
+        ...motion.rippleDrift,
         yoyo: true,
         repeat: -1,
         onUpdate: apply,
       });
-      gsap.to(el, { scale: 1.035, duration: 0.8, ease: settle });
+      gsap.to(el, { scale: 1.035, ...motion.zoom });
     };
     const leave = () => {
       drift?.kill();
       gsap.to(state, {
         scale: 0,
-        duration: 0.9,
-        ease: settle,
+        ...motion.zoomReset,
         onUpdate: apply,
         overwrite: "auto",
         onComplete: release,
       });
-      gsap.to(el, { scale: 1, duration: 0.9, ease: settle });
+      gsap.to(el, { scale: 1, ...motion.zoomReset });
     };
     let timer = 0;
     const seen = new IntersectionObserver(

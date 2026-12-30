@@ -1,5 +1,4 @@
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
-import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
@@ -19,7 +18,6 @@ export default defineConfig({
     : [
         // Options live in project.inlang/paraglide.config.js, also read on install.
         paraglideVitePlugin({ project: "./project.inlang" }),
-        tailwindcss(),
         tanstackStart(),
         nitro(),
         // React's plugin must come after TanStack Start's.

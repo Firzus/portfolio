@@ -1,20 +1,20 @@
+import styles from "./text-link.module.css";
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
 import { externalLinkProps, isExternal } from "../../../lib/site";
 import { cn } from "../../../lib/utils";
 import { NewTabNote } from "../new-tab-note";
 
-export const textLinkVariants = cva("rounded-md transition-colors motion-reduce:transition-none", {
+export const textLinkVariants = cva(styles.link, {
   variants: {
     variant: {
       /** A secondary link, often led by an icon, that brightens to the ink on hover. */
-      muted: "inline-flex items-center gap-2 text-muted hover:text-ink",
+      muted: styles.muted,
       /**
        * A link that stands out in running text. Underlined at rest, since its colour alone is too
        * close to the text around it to mark it as a link; the line brightens on hover.
        */
-      accent:
-        "text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent",
+      accent: styles.accent,
     },
   },
   defaultVariants: { variant: "muted" },
@@ -27,6 +27,7 @@ export function TextLink({ className, variant, children, ...props }: TextLinkPro
   return (
     <a
       data-slot="text-link"
+      data-variant={variant ?? "muted"}
       className={cn(textLinkVariants({ variant }), className)}
       {...externalLinkProps(props.href)}
       {...props}

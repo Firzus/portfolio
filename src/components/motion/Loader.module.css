@@ -1,0 +1,68 @@
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hole {
+  fill: var(--color-ground);
+}
+.content {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 10);
+  padding-inline: calc(var(--spacing) * 6);
+}
+.orbit {
+  width: calc(var(--spacing) * 44);
+  height: calc(var(--spacing) * 44);
+  overflow: visible;
+}
+.drop {
+  fill: var(--color-accent);
+}
+.signature {
+  width: 100%;
+  max-width: var(--container-5xl);
+  overflow: visible;
+}
+.stroke {
+  stroke: var(--color-ink);
+}
+.ink {
+  fill: var(--color-ink);
+}
+.progress {
+  position: absolute;
+  right: calc(var(--spacing) * 6);
+  bottom: calc(var(--spacing) * 6);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: color-mix(in oklab, var(--color-ink) 70%, transparent);
+  font-variant-numeric: tabular-nums;
+  @media (width >= 48rem) {
+    right: calc(var(--spacing) * 10);
+    bottom: calc(var(--spacing) * 8);
+  }
+}
+.note {
+  position: absolute;
+  bottom: calc(var(--spacing) * 6);
+  left: calc(var(--spacing) * 6);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-muted);
+  @media (width >= 48rem) {
+    bottom: calc(var(--spacing) * 8);
+    left: calc(var(--spacing) * 10);
+  }
+}

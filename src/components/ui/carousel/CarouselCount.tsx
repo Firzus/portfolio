@@ -1,3 +1,4 @@
+import styles from "./carousel.module.css";
 import type * as React from "react";
 import { cn } from "../../../lib/utils";
 import { useCarousel } from "./Carousel";
@@ -14,14 +15,11 @@ export function CarouselCount({ className, ...props }: React.ComponentProps<"p">
     <p
       data-slot="carousel-count"
       aria-hidden="true"
-      className={cn(
-        "font-display text-title font-heading whitespace-nowrap tabular-nums no-js:hidden",
-        className,
-      )}
+      className={cn(styles.count, className)}
       {...props}
     >
       {padded(index + 1)}
-      <span className="text-muted"> / {padded(count)}</span>
+      <span className={styles.separator}> / {padded(count)}</span>
     </p>
   );
 }

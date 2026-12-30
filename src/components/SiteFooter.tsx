@@ -1,3 +1,4 @@
+import styles from "./SiteFooter.module.css";
 import { Github, Linkedin, Mail } from "iconoir-react";
 import { contact } from "../content/contact";
 import { gutter } from "../lib/layout";
@@ -22,48 +23,42 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer className="p-2 md:p-3">
-      <div
-        {...bind}
-        className="relative isolate overflow-hidden rounded-2xl border border-line bg-surface"
-      >
-        <div data-footer-glow className="absolute inset-0 -z-10">
+    <footer className={styles.footer}>
+      <div {...bind} className={styles.panel}>
+        <div data-footer-glow className={styles.glow}>
           <ShaderLayer scene="hero" hover={hover} />
         </div>
-        <div className={cn(gutter, "grid gap-10 pt-10 md:grid-cols-2 md:pt-14")}>
+        <div className={cn(gutter, styles.content)}>
           <nav aria-label={m.footer_nav_label()}>
-            <ul className="flex flex-col gap-1.5">
+            <ul className={styles.contact}>
               {navLinks().map((link) => (
                 <li key={link.item}>
-                  <a
-                    href={link.href}
-                    className="rounded-md text-lead font-medium transition-colors hover:text-accent motion-reduce:transition-none"
-                  >
+                  <a href={link.href} className={styles.email}>
                     {link.label}
                   </a>
                 </li>
               ))}
             </ul>
           </nav>
-          <section aria-labelledby="contact-heading" className="flex flex-col md:items-end">
-            <h2 id="contact-heading" className="text-caption font-medium text-muted">
+          <section aria-labelledby="contact-heading" className={styles.navigation}>
+            <h2 id="contact-heading" className={styles.heading}>
               {m.contact_heading()}
             </h2>
-            <ul className="mt-4 flex flex-col gap-2.5 text-caption md:items-end">
+            <ul className={styles.links}>
               {contacts.map(({ href, label, Icon }) => (
                 <li key={href}>
                   <TextLink href={href} data-contact>
-                    <Icon className="size-4" aria-hidden="true" />
+                    <Icon className={styles.icon} aria-hidden="true" />
                     {label}
                   </TextLink>
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-caption text-muted">Lilian PRIEU · {m.job_title()}</p>
+            <p className={styles.copyright}>Lilian PRIEU · {m.job_title()}</p>
           </section>
         </div>
-        <div data-footer-name className={cn(gutter, "mt-14 pb-5 md:mt-20 md:pb-8")}>
-          <NameMark className="h-auto w-full fill-ink/25" />
+        <div data-footer-name className={cn(gutter, styles.signature)}>
+          <NameMark className={styles.mark} />
         </div>
       </div>
     </footer>

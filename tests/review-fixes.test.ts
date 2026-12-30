@@ -1,14 +1,8 @@
+import { declarations, stylesheets } from "./styles";
 import { parse } from "node-html-parser";
 import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
-import { textLinkVariants } from "../src/components/ui/text-link";
-import { startServer, type RunningServer } from "./server";
 
-describe("an accent link in running text", () => {
-  test("is underlined at rest, not only on hover, so colour is not its only cue", () => {
-    const classes = textLinkVariants({ variant: "accent" }).split(/\s+/);
-    expect(classes).toContain("underline");
-  });
-});
+import { startServer, type RunningServer } from "./server";
 
 describe("the home page's sections", () => {
   let server: RunningServer;
@@ -17,10 +11,20 @@ describe("the home page's sections", () => {
   });
   afterAll(() => server?.stop());
 
+  test("underline accent links at rest so colour is not their only cue", async () => {
+    const html = parse(await (await fetch(new URL("/agents", server.origin))).text());
+    const link = html.querySelector("[data-slot=text-link][data-variant=accent]");
+    expect(declarations(await stylesheets(html, server.origin), link)).toContain(
+      "text-decoration-line:underline",
+    );
+  });
+
   test("start their headings on the same edge", async () => {
     const html = parse(await (await fetch(new URL("/", server.origin))).text());
     const intro = html.querySelector("#intents-heading")?.parentNode;
-    expect(intro?.getAttribute("class") ?? "").not.toMatch(/(^|\s)(lg:|md:)?pl-/);
+    const css = await stylesheets(html, server.origin);
+    expect(intro).toBeTruthy();
+    expect(declarations(css, intro)).not.toMatch(/padding-(left|inline-start):/);
   });
 });
 
@@ -74,7 +78,12 @@ describe("the GitHub calendar on a phone", () => {
   test("keeps only the last 26 weeks, so the days stay large enough to see", async () => {
     const html = parse(await (await fetch(new URL("/", server.origin))).text());
     const cells = html.querySelectorAll("[data-slot=contribution-grid] > span");
-    const shown = cells.filter((cell) => !/max-sm:hidden/.test(cell.getAttribute("class") ?? ""));
+    const css = await stylesheets(html, server.origin);
+    const phoneRules = Array.from(
+      css.matchAll(/@media\s*\(width<40rem\)\{([^@]*?)\}\}/g),
+      (match) => match[1] + "}",
+    ).join("");
+    const shown = cells.filter((cell) => !declarations(phoneRules, cell).includes("display:none"));
     expect(shown.length).toBeGreaterThan(25 * 7);
     expect(shown.length).toBeLessThanOrEqual(26 * 7);
     // The shown days are the latest ones.

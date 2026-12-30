@@ -1,0 +1,25 @@
+@layer components {
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: calc(var(--spacing) * 2);
+  }
+  .label {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+  .value {
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-tight);
+    font-variant-numeric: tabular-nums;
+    @media (width >= 48rem) {
+      font-size: var(--text-title);
+      line-height: var(--text-title--line-height);
+      letter-spacing: var(--text-title--letter-spacing);
+    }
+  }
+}

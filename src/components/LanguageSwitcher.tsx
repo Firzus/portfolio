@@ -1,3 +1,4 @@
+import styles from "./LanguageSwitcher.module.css";
 import { Language } from "iconoir-react";
 import type * as React from "react";
 import type { LocalizedPage } from "../lib/site";
@@ -24,10 +25,10 @@ export function LanguageSwitcher({
     <nav
       data-slot="language-switcher"
       aria-label={m.language_switcher_label()}
-      className={cn("text-caption font-medium", className)}
+      className={cn(styles.switcher, className)}
       {...props}
     >
-      <ul className="flex gap-4">
+      <ul className={styles.list}>
         {otherPages.map((page) => (
           <li key={page.locale}>
             {/* A plain link, not a router link: the full page load lets the
@@ -38,9 +39,9 @@ export function LanguageSwitcher({
               lang={page.locale}
               data-language-switch
               // Tall enough for a finger, since the text alone is a single short line.
-              className="min-h-11"
+              className={styles.link}
             >
-              <Language className="size-4" aria-hidden="true" />
+              <Language className={styles.icon} aria-hidden="true" />
               {m.language_name({}, { locale: page.locale })}
             </TextLink>
           </li>

@@ -1,22 +1,24 @@
-import { Select as SelectPrimitive } from "@base-ui/react/select";
+import styles from "./select.module.css";
+import { SelectItem as Primitive, SelectItemIndicator } from "@ui-sdk/react/select";
+import type { ComponentProps } from "react";
 import { Check } from "iconoir-react";
 import { cn } from "../../../lib/utils";
 
 /** One choice of the list, marked when it is the chosen one. */
-export function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Props) {
+export function SelectItem({
+  className,
+  children,
+  ...props
+}: Omit<ComponentProps<typeof Primitive>, "className" | "children"> & {
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <SelectPrimitive.Item
-      data-slot="select-item"
-      className={cn(
-        "flex cursor-default items-center justify-between gap-3 rounded-sm px-2 py-1 outline-none select-none data-highlighted:bg-ink/10",
-        className,
-      )}
-      {...props}
-    >
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator>
-        <Check aria-hidden="true" className="size-3.5" />
-      </SelectPrimitive.ItemIndicator>
-    </SelectPrimitive.Item>
+    <Primitive data-slot="select-item" className={cn(styles.item, className)} {...props}>
+      {children}
+      <SelectItemIndicator>
+        <Check aria-hidden="true" className={styles.check} />
+      </SelectItemIndicator>
+    </Primitive>
   );
 }

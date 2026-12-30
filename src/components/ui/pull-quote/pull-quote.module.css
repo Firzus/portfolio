@@ -1,0 +1,23 @@
+@layer components {
+  .quote {
+    border-left-width: 2px;
+    border-color: var(--color-accent);
+    padding-block: var(--spacing);
+    padding-left: calc(var(--spacing) * 5);
+    @media (width >= 48rem) {
+      padding-left: calc(var(--spacing) * 7);
+    }
+  }
+  .text {
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-ink);
+  }
+  .citation {
+    margin-top: calc(var(--spacing) * 3);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+}

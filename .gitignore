@@ -4,8 +4,6 @@ node_modules/
 # build output
 dist/
 
-# design skill working files (screenshots, drawn sheets)
-.taste-skill/
 
 # environment
 .env

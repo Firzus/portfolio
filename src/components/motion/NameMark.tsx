@@ -1,3 +1,5 @@
+import { motion } from "../../styles/motion";
+import styles from "./NameMark.module.css";
 import gsap from "gsap";
 import { useEffect, useRef } from "react";
 import { hasFinePointer, prefersReducedMotion } from "../../lib/motion";
@@ -26,10 +28,10 @@ export function NameMark({ className }: { className?: string }) {
       if (run?.isActive()) return;
       run = gsap
         .timeline({ onUpdate: draw, onComplete: draw })
-        .fromTo(swell, { x: -400 }, { x: nameMark.width + 400, duration: 1.2, ease: "sine.inOut" })
-        .fromTo(swell, { phase: 0 }, { phase: 6, duration: 1.2, ease: "none" }, 0)
-        .to(swell, { amount: 1, duration: 0.35, ease: "power2.out" }, 0)
-        .to(swell, { amount: 0, duration: 0.45, ease: "power2.in" }, 0.75);
+        .fromTo(swell, { x: -400 }, { x: nameMark.width + 400, ...motion.travel })
+        .fromTo(swell, { phase: 0 }, { phase: 6, ...motion.phase }, 0)
+        .to(swell, { amount: 1, ...motion.grow }, 0)
+        .to(swell, { amount: 0, ...motion.shrink }, 0.75);
     };
     host.addEventListener("pointerenter", play);
     return () => {
@@ -44,7 +46,7 @@ export function NameMark({ className }: { className?: string }) {
       data-slot="name-mark"
       aria-hidden="true"
       viewBox={`0 0 ${nameMark.width} ${nameMark.height}`}
-      className={cn("h-7 w-auto overflow-visible fill-ink", className)}
+      className={cn(styles.mark, className)}
     >
       <path d={nameMark.d} />
     </svg>

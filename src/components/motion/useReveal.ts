@@ -1,3 +1,4 @@
+import { motion } from "../../styles/motion";
 import { useRouter } from "@tanstack/react-router";
 import gsap from "gsap";
 import { useEffect } from "react";
@@ -26,9 +27,7 @@ export function useReveal() {
           gsap.to(entering, {
             opacity: 1,
             y: 0,
-            duration: 0.7,
-            ease: "power3.out",
-            stagger: 0.075,
+            ...motion.reveal,
             clearProps: "opacity,transform",
           });
         },

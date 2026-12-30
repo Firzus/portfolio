@@ -1,3 +1,4 @@
+import styles from "./menu-icon.module.css";
 import type * as React from "react";
 import { cn } from "../../../lib/utils";
 
@@ -17,11 +18,11 @@ export function MenuIcon({ open = false, className, ...props }: MenuIconProps) {
       data-slot="menu-icon"
       data-state={open ? "open" : "closed"}
       aria-hidden="true"
-      className={cn("relative size-4 shrink-0", className)}
+      className={cn(styles.icon, className)}
       {...props}
     >
-      <span className="absolute inset-x-0.5 top-1/2 -mt-px h-0.5 rounded-full bg-current" />
-      <span className="absolute inset-x-0.5 top-1/2 -mt-px h-0.5 rounded-full bg-current" />
+      <span className={styles.line} />
+      <span className={styles.line} />
     </span>
   );
 }

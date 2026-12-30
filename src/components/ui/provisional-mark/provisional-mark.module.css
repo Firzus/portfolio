@@ -1,0 +1,14 @@
+@layer components {
+  .mark {
+    margin-left: var(--spacing);
+    display: inline-block;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    padding-inline: calc(var(--spacing) * 1.5);
+    vertical-align: middle;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    font-weight: var(--font-weight-normal);
+    color: var(--color-muted);
+  }
+}

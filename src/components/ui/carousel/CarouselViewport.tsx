@@ -1,3 +1,4 @@
+import styles from "./carousel.module.css";
 import type * as React from "react";
 import { useEffect, useMemo } from "react";
 import { cn, mergeRefs } from "../../../lib/utils";
@@ -35,10 +36,7 @@ export function CarouselViewport({ className, ref, ...props }: React.ComponentPr
       ref={refs}
       data-slot="carousel-viewport"
       tabIndex={0}
-      className={cn(
-        "flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain before:w-1/12 before:shrink-0 after:w-1/12 after:shrink-0 md:gap-5 md:before:w-1/8 md:after:w-1/8",
-        className,
-      )}
+      className={cn(styles.viewport, className)}
       {...props}
     />
   );

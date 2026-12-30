@@ -1,3 +1,4 @@
+import styles from "./__root.module.css";
 import {
   HeadContent,
   Scripts,
@@ -68,7 +69,7 @@ function RootDocument({ children }: { children: ReactNode }) {
 
   return (
     // The head script adds classes and the transition origin to <html> before hydration.
-    <html lang={locale} className="scroll-pt-16" suppressHydrationWarning>
+    <html lang={locale} className={styles.document} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: headScript }} />
         <HeadContent />
@@ -77,18 +78,18 @@ function RootDocument({ children }: { children: ReactNode }) {
         ))}
         {fallback && <link rel="alternate" hrefLang="x-default" href={fallback.absoluteHref} />}
       </head>
-      <body className="bg-field font-sans text-body text-ink antialiased">
+      <body className={styles.body}>
         <FluidDefs />
         <Loader />
         <ScrollBar />
-        <div className="md:px-2">
-          <div className="mx-auto flex min-h-svh max-w-column flex-col border-x border-line bg-ground">
+        <div className={styles.outer}>
+          <div className={styles.column}>
             <SiteHeader
               pages={pages}
               currentLocale={locale}
               current={notFound ? undefined : currentNavItem(pathname)}
             />
-            <div className="flex-1">{children}</div>
+            <div className={styles.main}>{children}</div>
             <SiteFooter />
           </div>
         </div>

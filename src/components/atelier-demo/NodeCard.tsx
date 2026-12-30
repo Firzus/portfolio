@@ -1,3 +1,4 @@
+import styles from "./NodeCard.module.css";
 import { NavArrowDown, Xmark } from "iconoir-react";
 import type * as React from "react";
 import { cn } from "../../lib/utils";
@@ -34,25 +35,18 @@ export function NodeCard({
     <Collapsible
       defaultOpen={defaultOpen}
       data-running={running || undefined}
-      className={cn(
-        "rounded-md",
-        nested ? "bg-editor-recess" : "bg-editor-card",
-        "data-running:bg-editor-running",
-      )}
+      className={cn(styles.card, nested ? styles.nested : styles.surface, styles.running)}
     >
-      <div className="flex items-center gap-1 pr-1">
-        <CollapsibleTrigger className="group flex min-w-0 flex-1 items-center gap-2 rounded-md p-1.5 text-left hover:bg-editor-card-hover">
-          <span className="grid size-6 shrink-0 place-items-center rounded-sm bg-editor-control/60">
-            <Icon aria-hidden="true" className="size-3.5" />
+      <div className={styles.header}>
+        <CollapsibleTrigger className={styles.trigger}>
+          <span className={styles.badge}>
+            <Icon aria-hidden="true" className={styles.icon} />
           </span>
-          <span data-node-title className="truncate font-semibold">
+          <span data-node-title className={styles.title}>
             {title}
           </span>
-          {summary && <span className="truncate text-editor-muted">{summary}</span>}
-          <NavArrowDown
-            aria-hidden="true"
-            className="ml-auto size-3.5 shrink-0 text-editor-muted group-data-panel-open:rotate-180"
-          />
+          {summary && <span className={styles.summary}>{summary}</span>}
+          <NavArrowDown aria-hidden="true" className={styles.chevron} />
         </CollapsibleTrigger>
         {onRemove && (
           <button
@@ -60,17 +54,13 @@ export function NodeCard({
             onClick={onRemove}
             aria-label={m.demo_remove({ name: title })}
             lang={getLocale()}
-            className="grid size-6 shrink-0 place-items-center rounded-sm text-editor-muted hover:bg-editor-card-hover hover:text-editor-ink"
+            className={styles.remove}
           >
-            <Xmark aria-hidden="true" className="size-3.5" />
+            <Xmark aria-hidden="true" className={styles.icon} />
           </button>
         )}
       </div>
-      {children && (
-        <CollapsiblePanel className="flex flex-col gap-1.5 border-t border-editor-line p-2">
-          {children}
-        </CollapsiblePanel>
-      )}
+      {children && <CollapsiblePanel className={styles.panel}>{children}</CollapsiblePanel>}
     </Collapsible>
   );
 }

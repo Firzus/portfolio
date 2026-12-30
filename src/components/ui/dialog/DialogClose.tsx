@@ -1,14 +1,19 @@
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import styles from "./dialog.module.css";
+import { DialogClose as Primitive } from "@ui-sdk/react/dialog";
+import type { ComponentProps } from "react";
 import { cn } from "../../../lib/utils";
 
 /** The button that closes the dialog, styled like its trigger. */
-export function DialogClose({ className, ...props }: DialogPrimitive.Close.Props) {
+export function DialogClose({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof Primitive>, "className"> & { className?: string }) {
   return (
-    <DialogPrimitive.Close
+    <Primitive
       data-slot="dialog-close"
       className={cn(
         // A filled shape 44px tall: a finger reaches it, and no outline is needed to see it.
-        "group/menu-button inline-flex h-11 items-center gap-2.5 rounded-full bg-pill pr-4 pl-5 text-small font-medium transition active:scale-95 motion-reduce:transition-none",
+        styles.button,
         className,
       )}
       {...props}

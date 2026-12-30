@@ -6,8 +6,8 @@ Source of Lilian PRIEU's portfolio: a site in French (`/`) and English (`/en/`),
 
 - [TanStack Start](https://tanstack.com/start) (React) with server-side rendering, built for Node by [Nitro](https://nitro.build)
 - [Paraglide JS](https://paraglidejs.com) for interface texts and localized URLs
-- [Base UI](https://base-ui.com) under components owned in this repository, with `cn()` and [class-variance-authority](https://cva.style)
-- [Tailwind CSS v4](https://tailwindcss.com), [GSAP](https://gsap.com) and [Iconoir](https://iconoir.com)
+- UI SDK (`@ui-sdk/react`) under components owned in this repository, with `cn()` and [class-variance-authority](https://cva.style)
+- CSS Modules, [GSAP](https://gsap.com) and [Iconoir](https://iconoir.com)
 - [Vite+](https://viteplus.dev) (`vp`) for formatting, linting, type checking and tests
 
 ## Getting started

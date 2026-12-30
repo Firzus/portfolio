@@ -1,3 +1,4 @@
+import styles from "./pull-quote.module.css";
 import type * as React from "react";
 import { cn } from "../../../lib/utils";
 import { TextLink } from "../text-link";
@@ -15,15 +16,11 @@ interface PullQuoteProps extends Omit<React.ComponentProps<"figure">, "children"
 /** A sentence lifted out of the text and set large, with its source linked below it. */
 export function PullQuote({ cite, source, note, className, children, ...props }: PullQuoteProps) {
   return (
-    <figure
-      data-slot="pull-quote"
-      className={cn("border-l-2 border-accent py-1 pl-5 md:pl-7", className)}
-      {...props}
-    >
-      <blockquote cite={cite} className="text-lead font-medium text-ink">
+    <figure data-slot="pull-quote" className={cn(styles.quote, className)} {...props}>
+      <blockquote cite={cite} className={styles.text}>
         <p>{children}</p>
       </blockquote>
-      <figcaption className="mt-3 text-caption text-muted">
+      <figcaption className={styles.citation}>
         {note && <span>{note} </span>}
         <TextLink variant="accent" href={cite}>
           {source}

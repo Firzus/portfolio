@@ -1,0 +1,105 @@
+.heading {
+  font-family: var(--font-display);
+  font-size: var(--text-head);
+  line-height: var(--text-head--line-height);
+  letter-spacing: var(--text-head--letter-spacing);
+  font-weight: var(--font-weight-heading);
+}
+.intro {
+  margin-top: calc(var(--spacing) * 4);
+  max-width: var(--container-md);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--color-muted);
+}
+.list {
+  margin-top: calc(var(--spacing) * 14);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 14);
+}
+.intent {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 16);
+  }
+}
+.header {
+  display: flex;
+  gap: calc(var(--spacing) * 5);
+  @media (width >= 64rem) {
+    grid-column: span 2 / span 2;
+  }
+}
+.drop {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: calc(var(--spacing) * 14);
+  height: calc(var(--spacing) * 14);
+  flex-shrink: 0;
+  place-items: center;
+  overflow: hidden;
+}
+.shader {
+  z-index: -10;
+}
+.icon {
+  width: calc(var(--spacing) * 7);
+  height: calc(var(--spacing) * 7);
+  transition-property: transform, translate, scale, rotate;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-out);
+  .intent:hover & {
+    @media (hover: hover) {
+      translate: 0 calc(var(--spacing) * -0.5);
+      scale: 110%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+.number {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-muted);
+}
+.title {
+  margin-top: var(--spacing);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
+}
+.links {
+  border-top-width: 1px;
+  border-color: var(--color-line);
+  @media (width >= 64rem) {
+    grid-column: span 3 / span 3;
+  }
+}
+.label {
+  width: calc(var(--spacing) * 20);
+  flex-shrink: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-muted);
+}
+.value {
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.arrow {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  color: var(--color-muted);
+  [data-slot="row-link"]:hover & {
+    @media (hover: hover) {
+      color: var(--color-accent);
+    }
+  }
+}

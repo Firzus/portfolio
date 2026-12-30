@@ -1,3 +1,5 @@
+import { motion } from "../../styles/motion";
+import styles from "./ScrollBar.module.css";
 import gsap from "gsap";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { hasFinePointer, prefersReducedMotion } from "../../lib/motion";
@@ -38,8 +40,7 @@ export function ScrollBar() {
         gsap.to(drop, {
           scaleY: 1,
           scaleX: 1,
-          duration: 0.5,
-          ease: "back.out(1.6)",
+          ...motion.expand,
           overwrite: true,
         });
       })
@@ -92,8 +93,7 @@ export function ScrollBar() {
         gsap.to(drop, {
           scaleY: 1 + amount,
           scaleX: 1 - amount * 0.2,
-          duration: 0.25,
-          ease: "power3.out",
+          ...motion.contract,
           overwrite: true,
         });
         // Once the scroll stops feeding it, the drop springs back to its round shape.
@@ -163,14 +163,9 @@ export function ScrollBar() {
       data-slot="scrollbar"
       data-state="idle"
       onPointerDown={jump}
-      className="group fixed top-2 right-0 bottom-2 z-90 w-4 data-[state=hidden]:hidden"
+      className={styles.track}
     >
-      <div
-        ref={thumb}
-        data-slot="scrollbar-thumb"
-        onPointerDown={drag}
-        className="absolute top-0 right-1 w-1.5 cursor-grab rounded-full bg-ink/30 opacity-40 will-change-transform group-hover:w-2 group-hover:bg-ink/50 group-hover:opacity-100 group-data-[dragging]:w-2 group-data-[dragging]:cursor-grabbing group-data-[dragging]:bg-accent group-data-[dragging]:opacity-100 group-data-[state=active]:opacity-100"
-      />
+      <div ref={thumb} data-slot="scrollbar-thumb" onPointerDown={drag} className={styles.thumb} />
     </div>
   );
 }

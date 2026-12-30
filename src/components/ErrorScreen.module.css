@@ -1,0 +1,71 @@
+.screen {
+  display: grid;
+  align-items: center;
+  gap: calc(var(--spacing) * 12);
+  padding-block: calc(var(--spacing) * 20);
+  @media (width >= 48rem) {
+    padding-block: calc(var(--spacing) * 28);
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 16);
+  }
+}
+@media (width >= 64rem) {
+  .content {
+    grid-column: span 3 / span 3;
+  }
+}
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  letter-spacing: var(--text-display--letter-spacing);
+  font-weight: var(--font-weight-heading);
+}
+.message {
+  margin-top: calc(var(--spacing) * 6);
+  max-width: var(--container-md);
+  font-size: var(--text-lead);
+  line-height: var(--text-lead--line-height);
+  color: var(--color-muted);
+}
+.actions {
+  margin-top: calc(var(--spacing) * 9);
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2.5);
+}
+.art {
+  display: flex;
+  justify-content: center;
+  @media (width >= 64rem) {
+    grid-column: span 2 / span 2;
+    justify-content: flex-end;
+  }
+}
+.drop {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: calc(var(--spacing) * 56);
+  height: calc(var(--spacing) * 56);
+  place-items: center;
+  overflow: hidden;
+  @media (width >= 48rem) {
+    width: calc(var(--spacing) * 72);
+    height: calc(var(--spacing) * 72);
+  }
+}
+.shader {
+  z-index: -10;
+}
+.status {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  letter-spacing: var(--text-display--letter-spacing);
+  font-weight: var(--font-weight-heading);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,14 @@
+@layer components {
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--radius-md);
+    background-color: color-mix(in oklab, var(--color-ink) 6%, transparent);
+    padding-inline: calc(var(--spacing) * 2);
+    padding-block: var(--spacing);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    font-weight: var(--font-weight-medium);
+    color: color-mix(in oklab, var(--color-ink) 70%, transparent);
+  }
+}

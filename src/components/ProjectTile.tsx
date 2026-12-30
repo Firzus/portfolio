@@ -1,3 +1,4 @@
+import styles from "./ProjectTile.module.css";
 import { ArrowRight } from "iconoir-react";
 import type * as React from "react";
 import { projectHref, type Picture, type Project } from "../content/projects";
@@ -16,15 +17,7 @@ interface ProjectTileProps extends React.ComponentProps<"li"> {
  */
 export function ProjectTile({ project, picture, className, ...props }: ProjectTileProps) {
   return (
-    <li
-      data-project-card
-      data-reveal
-      className={cn(
-        "group relative flex items-center gap-5 p-4 transition-colors hover:bg-ink/5 motion-reduce:transition-none md:p-5",
-        className,
-      )}
-      {...props}
-    >
+    <li data-project-card data-reveal className={cn(styles.tile, className)} {...props}>
       {picture && (
         <Thumbnail
           src={picture.src}
@@ -32,19 +25,13 @@ export function ProjectTile({ project, picture, className, ...props }: ProjectTi
           width={picture.width}
           height={picture.height}
           data-transition-picture
-          className="w-28 shrink-0 rounded-md md:w-36"
+          className={styles.picture}
         />
       )}
-      <a
-        href={projectHref(project.slug)}
-        className="flex-1 rounded-sm font-display text-title font-heading after:absolute after:inset-0 group-hover:text-accent"
-      >
+      <a href={projectHref(project.slug)} className={styles.title}>
         {project.name}
       </a>
-      <ArrowRight
-        aria-hidden="true"
-        className="size-5 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-      />
+      <ArrowRight aria-hidden="true" className={styles.arrow} />
     </li>
   );
 }

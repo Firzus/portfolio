@@ -1,0 +1,39 @@
+@layer components {
+  .row {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 4);
+    border-bottom-width: 1px;
+    border-color: var(--color-line);
+    padding-block: calc(var(--spacing) * 3.5);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: var(--font-weight-medium);
+  }
+  .placeholder {
+    color: var(--color-muted);
+  }
+  .link {
+    position: relative;
+    isolation: isolate;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: var(--default-transition-timing-function);
+    transition-duration: var(--default-transition-duration);
+    &:hover {
+      @media (hover: hover) {
+        color: var(--color-accent);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: none;
+    }
+  }
+  .fill {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: -10;
+    background-color: color-mix(in oklab, var(--color-ink) 5%, transparent);
+  }
+}
