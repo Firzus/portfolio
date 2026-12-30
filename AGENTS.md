@@ -1,5 +1,7 @@
 Look up TanStack Start, TanStack Router, UI SDK and Paraglide JS in their current documentation instead of answering from memory, because their APIs change between versions.
 
+Use Vite+ (`vp`) for development and checks. Consult the [Vite+ documentation](https://viteplus.dev/llms-full.txt) before changing tooling or configuration.
+
 ## UI components
 
 Build the interface from small React components owned in this repository, following the shadcn/ui approach without installing shadcn/ui: the code lives here and is edited directly, each component wraps one element (button, input, select, carousel…) with default styling, and callers compose and restyle it instead of copying it. Interactive behavior comes from UI SDK (`@ui-sdk/react`), which provides unstyled, accessible parts.
@@ -23,5 +25,5 @@ Build the interface from small React components owned in this repository, follow
 
 ## Theme
 
-- Define colors, typography, spacing, shapes, shadows and CSS motion in `src/styles/theme.css`. Define GSAP timing and easing in `src/styles/motion.ts`.
+- Define colors, typography, spacing, shapes, shadows and CSS motion in `src/styles/theme.css`.
 - Use these tokens in colocated `*.module.css` files. Keep the SDK layer import first in `src/styles/global.css`.

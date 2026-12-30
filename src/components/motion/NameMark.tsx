@@ -1,11 +1,9 @@
-import { motion } from "../../styles/motion";
 import styles from "./NameMark.module.css";
-import gsap from "gsap";
 import { useEffect, useRef } from "react";
 import { hasFinePointer, prefersReducedMotion } from "../../lib/motion";
 import { cn } from "../../lib/utils";
 import { nameMark } from "./lettering";
-import { swollenName } from "./wave";
+import { drawSwell } from "./wave";
 
 /**
  * The name in the hand lettering of the loading screen, filled with the ink. When the link around
@@ -16,28 +14,33 @@ export function NameMark({ className }: { className?: string }) {
   const mark = useRef<SVGSVGElement>(null);
   useEffect(() => {
     const svg = mark.current;
-    const path = svg?.querySelector("path");
     const host = svg?.closest("a");
-    if (!path || !host || !hasFinePointer() || prefersReducedMotion()) return;
-    const swell = { amount: 0, x: -400, phase: 0 };
-    const draw = () => path.setAttribute("d", swollenName(swell));
-    let run: gsap.core.Timeline | undefined;
+    if (!svg || !host || !hasFinePointer()) return;
+    const paths = svg.querySelectorAll("path");
+    let frame = 0;
+    const reset = () => {
+      cancelAnimationFrame(frame);
+      delete svg.dataset.sweeping;
+      paths.forEach((path) => path.setAttribute("d", nameMark.d));
+    };
     const play = () => {
-      // A swell already crossing the name finishes before another starts, so a quick in and out
-      // does not restart it from the left.
-      if (run?.isActive()) return;
-      run = gsap
-        .timeline({ onUpdate: draw, onComplete: draw })
-        .fromTo(swell, { x: -400 }, { x: nameMark.width + 400, ...motion.travel })
-        .fromTo(swell, { phase: 0 }, { phase: 6, ...motion.phase }, 0)
-        .to(swell, { amount: 1, ...motion.grow }, 0)
-        .to(swell, { amount: 0, ...motion.shrink }, 0.75);
+      if (svg.hasAttribute("data-sweeping") || prefersReducedMotion()) return;
+      svg.dataset.sweeping = "";
+      const start = performance.now();
+      const draw = (now: number) => {
+        drawSwell(svg, paths, (now - start) * 0.005);
+        frame = requestAnimationFrame(draw);
+      };
+      frame = requestAnimationFrame(draw);
     };
     host.addEventListener("pointerenter", play);
+    svg.addEventListener("animationend", reset);
+    svg.addEventListener("animationcancel", reset);
     return () => {
       host.removeEventListener("pointerenter", play);
-      run?.kill();
-      path.setAttribute("d", nameMark.d);
+      svg.removeEventListener("animationend", reset);
+      svg.removeEventListener("animationcancel", reset);
+      reset();
     };
   }, []);
   return (

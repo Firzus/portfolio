@@ -42,3 +42,12 @@ export function swollenName({ amount, x: centre, phase }: Swell) {
   }
   return out;
 }
+
+/** CSS drives the sweep. Only the point-by-point deformation needs a new SVG path each frame. */
+export function drawSwell(svg: SVGSVGElement, paths: NodeListOf<SVGPathElement>, phase: number) {
+  const style = getComputedStyle(svg);
+  const position = Number(style.getPropertyValue("--swell-position"));
+  const amount = Number(style.getPropertyValue("--swell-amount"));
+  const d = swollenName({ amount, x: (nameMark.width + 800) * position - 400, phase });
+  paths.forEach((path) => path.setAttribute("d", d));
+}

@@ -1,6 +1,4 @@
-import { motion } from "../../styles/motion";
 import styles from "./ScrollBar.module.css";
-import gsap from "gsap";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { hasFinePointer, prefersReducedMotion } from "../../lib/motion";
 import { scrollPageTo } from "./pageScroll";
@@ -35,16 +33,7 @@ export function ScrollBar() {
     const drop = thumb.current;
     if (!active || !bar || !drop) return;
     const still = prefersReducedMotion();
-    const settle = gsap
-      .delayedCall(0.12, () => {
-        gsap.to(drop, {
-          scaleY: 1,
-          scaleX: 1,
-          ...motion.expand,
-          overwrite: true,
-        });
-      })
-      .pause();
+    let settle = 0;
     let lastY = window.scrollY;
     let lastT = performance.now();
     let idle = 0;
@@ -58,7 +47,7 @@ export function ScrollBar() {
         scroll: window.scrollY,
       });
       drop.style.height = `${size}px`;
-      gsap.set(drop, { y: offset });
+      drop.style.translate = "0 " + offset + "px";
       const state = bar.dataset.state;
       if (!scrollable) bar.dataset.state = "hidden";
       else if (!state || state === "hidden") bar.dataset.state = "idle";
@@ -90,14 +79,13 @@ export function ScrollBar() {
         // A fast scroll pulls the drop long and thin, toward where the page is heading.
         const amount = Math.min(Math.abs(speed) * 0.12, 0.25);
         drop.style.transformOrigin = speed > 0 ? "50% 0%" : "50% 100%";
-        gsap.to(drop, {
-          scaleY: 1 + amount,
-          scaleX: 1 - amount * 0.2,
-          ...motion.contract,
-          overwrite: true,
-        });
-        // Once the scroll stops feeding it, the drop springs back to its round shape.
-        settle.restart(true);
+        drop.dataset.stretching = "";
+        drop.style.scale = 1 - amount * 0.2 + " " + (1 + amount);
+        window.clearTimeout(settle);
+        settle = window.setTimeout(() => {
+          delete drop.dataset.stretching;
+          drop.style.removeProperty("scale");
+        }, 120);
       });
     };
 
@@ -112,7 +100,7 @@ export function ScrollBar() {
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(idle);
-      settle.kill();
+      window.clearTimeout(settle);
       resize.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", layout);

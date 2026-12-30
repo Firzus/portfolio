@@ -59,3 +59,31 @@
     gap: calc(var(--spacing) * 2);
   }
 }
+
+@layer components {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .solid,
+    .label {
+      transition:
+        color var(--default-transition-duration),
+        background-color var(--default-transition-duration),
+        translate var(--duration-settle) var(--ease-elastic);
+    }
+    .solid:hover,
+    .solid:hover .label {
+      translate: calc(var(--pointer-x, 0px) * var(--pull)) calc(var(--pointer-y, 0px) * var(--pull));
+      transition:
+        color var(--default-transition-duration),
+        background-color var(--default-transition-duration),
+        translate var(--follow) var(--ease-enter);
+    }
+    .solid {
+      --pull: 0.28;
+      --follow: var(--duration-slow);
+    }
+    .label {
+      --pull: 0.14;
+      --follow: var(--duration-fade);
+    }
+  }
+}

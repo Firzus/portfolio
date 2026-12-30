@@ -100,13 +100,6 @@ html.custom-scroll {
 html.custom-scroll::-webkit-scrollbar {
   display: none;
 }
-@media (prefers-reduced-motion: no-preference) {
-  [data-slot="scrollbar-thumb"] {
-    transition-property: opacity, background-color, width;
-    transition-duration: var(--duration-medium);
-  }
-}
-
 /*
  * Page transitions, both for plain links that load the next document and for router links that
  * stay in this one; browsers without view transitions navigate instantly. The new page spreads
@@ -286,11 +279,6 @@ html {
 /* The two shapes of the menu pill, merged into one drop by the goo filter. */
 [data-slot="nav-pill"] {
   filter: url(#fluid-goo);
-}
-
-/* The fill a link row pours in from the pointer (components/motion/fluid.ts), empty at rest. */
-[data-slot="row-fill"] {
-  clip-path: circle(0%);
 }
 
 /*
@@ -506,4 +494,37 @@ html.js [data-slot="carousel-viewport"]::-webkit-scrollbar {
 }
 [data-footer-name] svg {
   mask-image: linear-gradient(to bottom, black 10%, transparent 100%);
+}
+
+@property --pour-radius {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal-state="waiting"]:not(:focus-within) {
+    opacity: 0;
+  }
+  [data-reveal-state="entering"] {
+    animation: reveal var(--duration-fade) var(--ease-enter)
+      calc(var(--reveal-index) * var(--reveal-stagger)) backwards;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 calc(6 * var(--spacing));
+  }
+}
+
+@property --swell-position {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --swell-amount {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
 }

@@ -1,10 +1,9 @@
 import styles from "./link-button.module.css";
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
-import { useMemo } from "react";
 import { externalLinkProps, isExternal } from "../../../lib/site";
-import { cn, mergeRefs } from "../../../lib/utils";
-import { useMagnetic } from "../../motion/fluid";
+import { cn } from "../../../lib/utils";
+import { trackMagnet } from "../../motion/fluid";
 import { ShaderLayer, useHover } from "../../motion/shaders/ShaderLayer";
 import { NewTabNote } from "../new-tab-note";
 
@@ -35,7 +34,7 @@ export function LinkButton({
   variant,
   size,
   children,
-  ref,
+  onPointerMove,
   onPointerEnter,
   onPointerLeave,
   onFocus,
@@ -44,11 +43,13 @@ export function LinkButton({
 }: LinkButtonProps) {
   const solid = (variant ?? "solid") === "solid";
   const { hover, bind } = useHover();
-  const magnet = useMagnetic<HTMLAnchorElement>(0.28);
-  const refs = useMemo(() => mergeRefs(ref, solid ? magnet : undefined), [ref, magnet, solid]);
+
   return (
     <a
-      ref={refs}
+      onPointerMove={(e) => {
+        if (solid) trackMagnet(e);
+        onPointerMove?.(e);
+      }}
       data-slot="link-button"
       data-variant={variant ?? "solid"}
       className={cn(buttonVariants({ variant, size }), className)}

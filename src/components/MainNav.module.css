@@ -13,21 +13,35 @@
   inset: 0;
   z-index: -10;
 }
-.leading {
-  position: absolute;
-  top: 0;
-  left: 0;
-  border-radius: var(--radius-md);
-  background-color: var(--color-pill);
-  opacity: 0%;
-}
+.leading,
 .trailing {
   position: absolute;
   top: 0;
   left: 0;
   border-radius: var(--radius-md);
   background-color: var(--color-pill);
-  opacity: 0%;
+  opacity: 0;
+  translate: var(--pill-position, 0 0);
+  width: var(--pill-width, 0px);
+  height: var(--pill-height, 0px);
+}
+.pill[data-visible] > span {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .leading {
+    --travel: var(--duration-lead) var(--ease-enter);
+  }
+  .trailing {
+    --travel: var(--duration-trail) var(--ease-trail);
+  }
+  .pill[data-moving] > span {
+    transition:
+      translate var(--travel),
+      width var(--travel),
+      height var(--travel),
+      opacity var(--duration-quick);
+  }
 }
 .list {
   display: flex;

@@ -36,3 +36,19 @@
     opacity: 100%;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .thumb {
+    transition:
+      opacity var(--duration-medium),
+      background-color var(--duration-medium),
+      width var(--duration-medium),
+      scale var(--duration-slow) var(--ease-bounce);
+    &[data-stretching] {
+      transition-duration:
+        var(--duration-medium), var(--duration-medium), var(--duration-medium),
+        var(--duration-stretch);
+      transition-timing-function: ease, ease, ease, var(--ease-enter);
+    }
+  }
+}

@@ -2,7 +2,7 @@ import styles from "./row-link.module.css";
 import type * as React from "react";
 import { externalLinkProps, isExternal } from "../../../lib/site";
 import { cn } from "../../../lib/utils";
-import { usePour } from "../../motion/fluid";
+import { setPourOrigin } from "../../motion/fluid";
 import { NewTabNote } from "../new-tab-note";
 
 /**
@@ -17,17 +17,16 @@ export function RowLink({
   onPointerLeave,
   ...props
 }: React.ComponentProps<"a">) {
-  const pour = usePour();
   return (
     <a
       data-slot="row-link"
       className={cn(styles.row, styles.link, className)}
       onPointerEnter={(e) => {
-        pour.onPointerEnter(e);
+        setPourOrigin(e);
         onPointerEnter?.(e);
       }}
       onPointerLeave={(e) => {
-        pour.onPointerLeave(e);
+        setPourOrigin(e);
         onPointerLeave?.(e);
       }}
       {...externalLinkProps(props.href)}
