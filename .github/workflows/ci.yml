@@ -15,15 +15,7 @@ concurrency:
 
 jobs:
   check:
-    name: ${{ matrix.name }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Check
-            command: check
-          - name: Build and test
-            command: test
+    name: Check
     # Ubuntu 24.04 queues faster than ubuntu-latest (26.04) and matches the Docker job.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -41,8 +33,54 @@ jobs:
         with:
           cache: false
           run-install: true
-      # The test suite builds the production site and checks translations.
-      - run: vp ${{ matrix.command }}
+      # Static checks and build-free unit/translation suites only read the checkout, so run them together.
+      - name: Run static checks and unit tests
+        run: |
+          log_dir=$(mktemp -d)
+          pids=() titles=()
+          start() {
+            titles+=("$1")
+            shift
+            "$@" > "$log_dir/${#pids[@]}" 2>&1 &
+            pids+=($!)
+          }
+
+          start "Format, lint and type check" vp check
+          start "Unit and translation tests" vp test --project unit
+
+          failed=0
+          for i in "${!pids[@]}"; do
+            status=0
+            wait "${pids[$i]}" || status=$?
+            echo "::group::${titles[$i]} (exit $status)"
+            cat "$log_dir/$i"
+            echo "::endgroup::"
+            if [ "$status" -ne 0 ]; then
+              echo "::error::${titles[$i]} failed with exit code $status"
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+  test:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        run: |
+          export GIT_TERMINAL_PROMPT=0
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          fetch() { timeout -k 5 45 git fetch --no-tags --depth=1 origin "$GITHUB_SHA"; }
+          fetch || { sleep 5 && fetch; } || { sleep 10 && fetch; }
+          git -c checkout.workers=0 checkout --detach FETCH_HEAD
+      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        with:
+          cache: false
+          run-install: true
+      # The site suite builds the production site and checks translations.
+      - run: vp test --project site
 
   docker:
     name: Docker image
