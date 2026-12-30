@@ -1,4 +1,4 @@
-# Node version: keep in sync with .node-version.
+# Keep both Node images in sync with devEngines.runtime.version in package.json.
 FROM node:26.13.0-slim AS build
 WORKDIR /app
 # pnpm version: keep in sync with "packageManager" in package.json.

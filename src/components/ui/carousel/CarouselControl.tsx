@@ -1,3 +1,4 @@
+import styles from "./carousel.module.css";
 import type * as React from "react";
 import { cn } from "../../../lib/utils";
 import { useCarousel } from "./Carousel";
@@ -26,10 +27,7 @@ export function CarouselControl({ direction, className, onClick, ...props }: Car
         onClick?.(event);
         if (!atEnd) go(target);
       }}
-      className={cn(
-        "grid size-11 place-items-center rounded-full border border-line text-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-disabled:cursor-default aria-disabled:border-line aria-disabled:text-muted aria-disabled:opacity-50 motion-reduce:transition-none no-js:hidden",
-        className,
-      )}
+      className={cn(styles.control, className)}
       {...props}
     />
   );

@@ -1,3 +1,4 @@
+import styles from "./carousel.module.css";
 import type * as React from "react";
 import { cn } from "../../../lib/utils";
 import { useCarousel } from "./Carousel";
@@ -25,10 +26,7 @@ export function CarouselSlide({ index, className, onClick, ...props }: CarouselS
         onClick?.(event);
         if (index !== carousel.index) carousel.go(index);
       }}
-      className={cn(
-        "relative w-5/6 shrink-0 snap-center overflow-hidden rounded-lg border border-line bg-surface md:w-3/4",
-        className,
-      )}
+      className={cn(styles.slide, className)}
       {...props}
     />
   );

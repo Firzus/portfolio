@@ -1,4 +1,5 @@
-import { Folder, NavArrowLeft, NavArrowRight, Plus } from "iconoir-react";
+import styles from "./NodePicker.module.css";
+import { Folder, NavArrowLeft, NavArrowRight, Plus } from "../ui/icons";
 import { useState } from "react";
 import { atelierCatalog } from "../../content/atelier-nodes";
 import { cn } from "../../lib/utils";
@@ -47,20 +48,13 @@ export function NodePicker<Type extends string>({ kind, runnable, onPick }: Node
     }
   }
 
-  const row =
-    "flex w-full items-center gap-2 rounded-sm px-2 py-1 text-left hover:bg-editor-control-hover";
-
   return (
     <Popover open={open} onOpenChange={reset}>
-      <PopoverTrigger className="flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-editor-muted/50 py-1.5 text-editor-ink hover:bg-editor-card-hover">
-        <Plus aria-hidden="true" className="size-3.5" />
+      <PopoverTrigger className={styles.trigger}>
+        <Plus aria-hidden="true" className={styles.icon} />
         {label}
       </PopoverTrigger>
-      <PopoverPopup
-        lang="en"
-        aria-label={label}
-        className="flex w-72 flex-col gap-1 border-editor-line bg-editor-card p-1.5 text-caption text-editor-ink"
-      >
+      <PopoverPopup lang="en" aria-label={label} className={styles.popup}>
         <input
           type="search"
           value={query}
@@ -68,31 +62,35 @@ export function NodePicker<Type extends string>({ kind, runnable, onPick }: Node
           placeholder={editorLabels.searchPlaceholder}
           aria-label={m.demo_picker_search()}
           lang={getLocale()}
-          className="h-7 rounded-sm bg-editor-field px-2 text-editor-ink placeholder:text-editor-muted"
+          className={styles.search}
         />
-        <div className="flex h-7 items-center justify-center gap-1">
+        <div className={styles.header}>
           {folder.length > 0 && !search && (
             <button
               type="button"
               onClick={() => setFolder(folder.slice(0, -1))}
               aria-label={m.demo_picker_back()}
               lang={getLocale()}
-              className="mr-auto grid size-6 place-items-center rounded-sm hover:bg-editor-control-hover"
+              className={styles.back}
             >
-              <NavArrowLeft aria-hidden="true" className="size-3.5" />
+              <NavArrowLeft aria-hidden="true" className={styles.icon} />
             </button>
           )}
-          <p className="font-semibold">{search ? heading : (folder.at(-1) ?? heading)}</p>
-          {folder.length > 0 && !search && <span aria-hidden="true" className="ml-auto size-6" />}
+          <p className={styles.title}>{search ? heading : (folder.at(-1) ?? heading)}</p>
+          {folder.length > 0 && !search && <span aria-hidden="true" className={styles.spacer} />}
         </div>
-        <ul className="max-h-64 overflow-y-auto">
+        <ul className={styles.list}>
           {!search &&
             subfolders.map((name) => (
               <li key={name}>
-                <button type="button" onClick={() => setFolder([...folder, name])} className={row}>
-                  <Folder aria-hidden="true" className="size-3.5 text-editor-muted" />
-                  <span className="flex-1">{name}</span>
-                  <NavArrowRight aria-hidden="true" className="size-3.5 text-editor-muted" />
+                <button
+                  type="button"
+                  onClick={() => setFolder([...folder, name])}
+                  className={styles.row}
+                >
+                  <Folder aria-hidden="true" className={styles.folder} />
+                  <span className={styles.label}>{name}</span>
+                  <NavArrowRight aria-hidden="true" className={styles.arrow} />
                 </button>
               </li>
             ))}
@@ -108,18 +106,14 @@ export function NodePicker<Type extends string>({ kind, runnable, onPick }: Node
                     onPick(type);
                     reset(false);
                   }}
-                  className={cn(row, !type && "text-editor-muted hover:bg-transparent")}
+                  className={cn(styles.row, !type && styles.disabled)}
                 >
-                  <span className="flex-1">
+                  <span className={styles.label}>
                     {entry.title}
-                    {search && (
-                      <span className="block text-label tracking-normal text-editor-muted">
-                        {entry.path}
-                      </span>
-                    )}
+                    {search && <span className={styles.description}>{entry.path}</span>}
                   </span>
                   {!type && (
-                    <span lang={getLocale()} className="text-label tracking-normal">
+                    <span lang={getLocale()} className={styles.hint}>
                       {m.demo_picker_unavailable()}
                     </span>
                   )}
@@ -128,7 +122,7 @@ export function NodePicker<Type extends string>({ kind, runnable, onPick }: Node
             );
           })}
           {search && nodes.length === 0 && (
-            <li lang={getLocale()} className="px-2 py-1 text-editor-muted">
+            <li lang={getLocale()} className={styles.empty}>
               {m.demo_picker_empty()}
             </li>
           )}

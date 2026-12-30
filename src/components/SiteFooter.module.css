@@ -1,0 +1,99 @@
+.footer {
+  padding: calc(var(--spacing) * 2);
+  @media (width >= 48rem) {
+    padding: calc(var(--spacing) * 3);
+  }
+}
+.panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  border-width: 1px;
+  border-color: var(--color-line);
+  background-color: var(--color-surface);
+}
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+}
+.content {
+  display: grid;
+  gap: calc(var(--spacing) * 10);
+  padding-top: calc(var(--spacing) * 10);
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-top: calc(var(--spacing) * 14);
+  }
+}
+.contact {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1.5);
+}
+.email {
+  border-radius: var(--radius-md);
+  font-size: var(--text-lead);
+  line-height: var(--text-lead--line-height);
+  font-weight: var(--font-weight-medium);
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+  transition-timing-function: var(--default-transition-timing-function);
+  transition-duration: var(--default-transition-duration);
+  &:hover {
+    @media (hover: hover) {
+      color: var(--color-accent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+.navigation {
+  display: flex;
+  flex-direction: column;
+  @media (width >= 48rem) {
+    align-items: flex-end;
+  }
+}
+.heading {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-muted);
+}
+.links {
+  margin-top: calc(var(--spacing) * 4);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2.5);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  @media (width >= 48rem) {
+    align-items: flex-end;
+  }
+}
+.icon {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+}
+.copyright {
+  margin-top: calc(var(--spacing) * 6);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-muted);
+}
+.signature {
+  margin-top: calc(var(--spacing) * 14);
+  padding-bottom: calc(var(--spacing) * 5);
+  @media (width >= 48rem) {
+    margin-top: calc(var(--spacing) * 20);
+    padding-bottom: calc(var(--spacing) * 8);
+  }
+}
+.mark {
+  height: auto;
+  width: 100%;
+  fill: color-mix(in oklab, var(--color-ink) 25%, transparent);
+}

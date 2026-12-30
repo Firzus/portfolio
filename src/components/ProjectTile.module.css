@@ -1,0 +1,65 @@
+.tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 5);
+  padding: calc(var(--spacing) * 4);
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+  transition-timing-function: var(--default-transition-timing-function);
+  transition-duration: var(--default-transition-duration);
+  &:hover {
+    @media (hover: hover) {
+      background-color: color-mix(in oklab, var(--color-ink) 5%, transparent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+  @media (width >= 48rem) {
+    padding: calc(var(--spacing) * 5);
+  }
+}
+.picture {
+  width: calc(var(--spacing) * 28);
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  @media (width >= 48rem) {
+    width: calc(var(--spacing) * 36);
+  }
+}
+.title {
+  flex: 1;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
+  font-weight: var(--font-weight-heading);
+  .tile:hover & {
+    @media (hover: hover) {
+      color: var(--color-accent);
+    }
+  }
+  &::after {
+    position: absolute;
+    content: "";
+    inset: 0;
+  }
+}
+.arrow {
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+  flex-shrink: 0;
+  transition-property: transform, translate, scale, rotate;
+  transition-timing-function: var(--default-transition-timing-function);
+  transition-duration: var(--default-transition-duration);
+  .tile:hover & {
+    @media (hover: hover) {
+      translate: calc(var(--spacing) * 0.5);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}

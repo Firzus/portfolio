@@ -1,0 +1,172 @@
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hole {
+  fill: var(--color-ground);
+}
+.content {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 10);
+  padding-inline: calc(var(--spacing) * 6);
+}
+.orbit {
+  width: calc(var(--spacing) * 44);
+  height: calc(var(--spacing) * 44);
+  overflow: visible;
+}
+.drop {
+  fill: var(--color-accent);
+}
+.signature {
+  width: 100%;
+  max-width: var(--container-5xl);
+  overflow: visible;
+}
+.stroke {
+  stroke: var(--color-ink);
+}
+.ink {
+  fill: var(--color-ink);
+}
+.progress {
+  position: absolute;
+  right: calc(var(--spacing) * 6);
+  bottom: calc(var(--spacing) * 6);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: color-mix(in oklab, var(--color-ink) 70%, transparent);
+  font-variant-numeric: tabular-nums;
+  @media (width >= 48rem) {
+    right: calc(var(--spacing) * 10);
+    bottom: calc(var(--spacing) * 8);
+  }
+}
+.note {
+  position: absolute;
+  bottom: calc(var(--spacing) * 6);
+  left: calc(var(--spacing) * 6);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-muted);
+  @media (width >= 48rem) {
+    bottom: calc(var(--spacing) * 8);
+    left: calc(var(--spacing) * 10);
+  }
+}
+
+@property --load-level {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.signature {
+  --load-level: 0;
+  animation: sweep var(--duration-sweep) var(--ease-orbit) infinite;
+  transition:
+    --load-level var(--duration-fill) var(--ease-out),
+    --swell-amount var(--duration-finish) var(--ease-out);
+}
+.loader[data-phase] .signature {
+  --swell-amount: 1;
+  --load-level: 0.15;
+}
+.loader[data-phase="fonts"] .signature {
+  --load-level: 0.55;
+}
+/* Separate transforms keep the horizontal animation from overriding the fill level
+   in Chromium. They can share a path once both transforms paint together there. */
+.level {
+  transform: translateY(calc(190px - var(--load-level) * 210px));
+}
+.ink {
+  animation: drift var(--duration-wave) linear infinite;
+}
+@keyframes sweep {
+  from {
+    --swell-position: 0;
+  }
+  to {
+    --swell-position: 1;
+  }
+}
+@keyframes drift {
+  to {
+    /* One wave period spans a quarter of the signature viewBox. */
+    transform: translateX(25%);
+  }
+}
+
+.loader[data-phase="finishing"] {
+  --drain-start: calc(var(--duration-finish) + 150ms);
+  .signature {
+    --load-level: 1;
+    --swell-amount: 0;
+    transition-duration: var(--duration-finish);
+    transition-timing-function: var(--ease-fold);
+  }
+  .orbit {
+    animation: burst var(--duration-slow) cubic-bezier(0.6, -0.6, 0.7, 0.1)
+      calc(var(--duration-finish) - 100ms) forwards;
+  }
+  .content,
+  .progress,
+  .note {
+    animation: leave var(--duration-lead) var(--ease-exit) calc(var(--duration-finish) + 50ms)
+      forwards;
+  }
+  .canvas > path {
+    animation: drain var(--duration-curtain) var(--ease-exit) var(--drain-start) forwards;
+  }
+  .canvas > .drop {
+    animation-delay: calc(var(--drain-start) + var(--delay-film));
+  }
+}
+
+@keyframes burst {
+  to {
+    scale: 1.6;
+  }
+}
+@keyframes leave {
+  to {
+    translate: 0 -40px;
+    opacity: 0;
+  }
+}
+@keyframes drain {
+  0% {
+    d: path("M 0 0 L 100 0 L 100 100 C 66 100 33 100 0 100 Z");
+  }
+  48% {
+    d: path("M 0 0 L 100 0 L 100 52 C 70 82 30 82 0 52 Z");
+    animation-timing-function: var(--ease-enter);
+  }
+  100% {
+    d: path("M 0 0 L 100 0 L 100 0 C 66 0 33 0 0 0 Z");
+  }
+}
+@supports not (d: path("M 0 0")) {
+  .loader[data-phase="finishing"] .canvas > path {
+    animation-name: slide;
+    animation-timing-function: var(--ease-fold);
+  }
+  @keyframes slide {
+    to {
+      translate: 0 -100%;
+    }
+  }
+}

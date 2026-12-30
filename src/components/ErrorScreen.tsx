@@ -1,3 +1,4 @@
+import styles from "./ErrorScreen.module.css";
 import type * as React from "react";
 import { gutter } from "../lib/layout";
 import { cn } from "../lib/utils";
@@ -20,26 +21,16 @@ interface ErrorScreenProps {
  */
 export function ErrorScreen({ kind, code, title, text, actions }: ErrorScreenProps) {
   return (
-    <main
-      data-error-screen={kind}
-      className={cn(gutter, "grid items-center gap-12 py-20 md:py-28 lg:grid-cols-5 lg:gap-16")}
-    >
-      <div className="lg:col-span-3">
-        <h1 className="font-display text-display font-heading">{title}</h1>
-        <p className="mt-6 max-w-md text-lead text-muted">{text}</p>
-        <div className="mt-9 flex flex-wrap gap-2.5">{actions}</div>
+    <main data-error-screen={kind} className={cn(gutter, styles.screen)}>
+      <div className={styles.content}>
+        <h1 className={styles.title}>{title}</h1>
+        <p className={styles.message}>{text}</p>
+        <div className={styles.actions}>{actions}</div>
       </div>
-      <div className="flex justify-center lg:col-span-2 lg:justify-end">
-        <div
-          aria-hidden="true"
-          data-drop
-          className="relative isolate grid size-56 place-items-center overflow-hidden md:size-72"
-        >
-          <ShaderLayer scene="hero" className="-z-10" />
-          <span
-            data-error-code
-            className="font-display text-display font-heading text-ink tabular-nums"
-          >
+      <div className={styles.art}>
+        <div aria-hidden="true" data-drop className={styles.drop}>
+          <ShaderLayer scene="hero" className={styles.shader} />
+          <span data-error-code className={styles.status}>
             {code}
           </span>
         </div>

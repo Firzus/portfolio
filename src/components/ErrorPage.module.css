@@ -1,0 +1,8 @@
+.icon {
+  width: calc(var(--spacing) * 20);
+  height: calc(var(--spacing) * 20);
+  @media (width >= 48rem) {
+    width: calc(var(--spacing) * 24);
+    height: calc(var(--spacing) * 24);
+  }
+}

@@ -1,0 +1,29 @@
+@layer components {
+  .image {
+    aspect-ratio: var(--aspect-picture);
+    width: 100%;
+    border-radius: var(--radius-lg);
+    border-width: 1px;
+    border-color: var(--color-line);
+    background-color: var(--color-surface);
+    object-fit: cover;
+  }
+}
+
+@layer components {
+  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    .image[data-ripple] {
+      filter: url(#fluid-ripple);
+      animation: ripple var(--duration-ripple) var(--ease-elastic);
+    }
+  }
+  @keyframes ripple {
+    0%,
+    100% {
+      scale: 1;
+    }
+    44% {
+      scale: 1.035;
+    }
+  }
+}

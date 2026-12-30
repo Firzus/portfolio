@@ -1,3 +1,4 @@
+import styles from "./__root.module.css";
 import {
   HeadContent,
   Scripts,
@@ -10,8 +11,9 @@ import {
 import type { ReactNode } from "react";
 import { FluidDefs } from "../components/motion/FluidDefs";
 import { Loader } from "../components/motion/Loader";
-import { usePageMotion } from "../components/motion/pageScroll";
+import { usePageTransitions } from "../components/motion/usePageTransitions";
 import { ScrollBar } from "../components/motion/ScrollBar";
+import { useWheelInertia } from "../components/motion/useWheelInertia";
 import { useReveal } from "../components/motion/useReveal";
 import { NotFoundPage } from "../components/NotFoundPage";
 import { SiteFooter } from "../components/SiteFooter";
@@ -63,12 +65,13 @@ function RootDocument({ children }: { children: ReactNode }) {
   // A missing page has no version in another language to point to.
   const pages = notFound ? [] : localizedPages(pathname);
   const fallback = defaultPage(pages);
-  usePageMotion();
+  usePageTransitions();
+  useWheelInertia(pathname);
   useReveal();
 
   return (
     // The head script adds classes and the transition origin to <html> before hydration.
-    <html lang={locale} className="scroll-pt-16" suppressHydrationWarning>
+    <html lang={locale} className={styles.document} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: headScript }} />
         <HeadContent />
@@ -77,18 +80,18 @@ function RootDocument({ children }: { children: ReactNode }) {
         ))}
         {fallback && <link rel="alternate" hrefLang="x-default" href={fallback.absoluteHref} />}
       </head>
-      <body className="bg-field font-sans text-body text-ink antialiased">
+      <body className={styles.body}>
         <FluidDefs />
         <Loader />
         <ScrollBar />
-        <div className="md:px-2">
-          <div className="mx-auto flex min-h-svh max-w-column flex-col border-x border-line bg-ground">
+        <div className={styles.outer}>
+          <div className={styles.column}>
             <SiteHeader
               pages={pages}
               currentLocale={locale}
               current={notFound ? undefined : currentNavItem(pathname)}
             />
-            <div className="flex-1">{children}</div>
+            <div className={styles.main}>{children}</div>
             <SiteFooter />
           </div>
         </div>

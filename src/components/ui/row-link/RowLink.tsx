@@ -1,9 +1,9 @@
+import styles from "./row-link.module.css";
 import type * as React from "react";
 import { externalLinkProps, isExternal } from "../../../lib/site";
 import { cn } from "../../../lib/utils";
-import { usePour } from "../../motion/fluid";
+import { setPourOrigin } from "../../motion/fluid";
 import { NewTabNote } from "../new-tab-note";
-import { rowLayout } from "./rowLayout";
 
 /**
  * A row of a link list, closed by a hairline; a faint fill pours in from where the pointer enters.
@@ -17,31 +17,22 @@ export function RowLink({
   onPointerLeave,
   ...props
 }: React.ComponentProps<"a">) {
-  const pour = usePour();
   return (
     <a
       data-slot="row-link"
-      className={cn(
-        rowLayout,
-        "group relative isolate transition-colors hover:text-accent motion-reduce:transition-none",
-        className,
-      )}
+      className={cn(styles.row, styles.link, className)}
       onPointerEnter={(e) => {
-        pour.onPointerEnter(e);
+        setPourOrigin(e);
         onPointerEnter?.(e);
       }}
       onPointerLeave={(e) => {
-        pour.onPointerLeave(e);
+        setPourOrigin(e);
         onPointerLeave?.(e);
       }}
       {...externalLinkProps(props.href)}
       {...props}
     >
-      <span
-        data-slot="row-fill"
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-ink/5"
-      />
+      <span data-slot="row-fill" aria-hidden="true" className={styles.fill} />
       {children}
       {isExternal(props.href) && <NewTabNote />}
     </a>

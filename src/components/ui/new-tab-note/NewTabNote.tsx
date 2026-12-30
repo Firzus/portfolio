@@ -1,3 +1,4 @@
+import styles from "./new-tab-note.module.css";
 import { m } from "../../../paraglide/messages.js";
 
 /**
@@ -6,7 +7,7 @@ import { m } from "../../../paraglide/messages.js";
  */
 export function NewTabNote() {
   return (
-    <span data-slot="new-tab-note" className="sr-only">
+    <span data-slot="new-tab-note" className={styles.note}>
       {` ${m.link_new_tab()}`}
     </span>
   );

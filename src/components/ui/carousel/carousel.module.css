@@ -1,0 +1,100 @@
+@layer components {
+  .viewport {
+    display: flex;
+    scroll-snap-type: x mandatory;
+    gap: calc(var(--spacing) * 3);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    &::before {
+      width: calc(1 / 12 * 100%);
+      content: "";
+      flex-shrink: 0;
+    }
+    &::after {
+      width: calc(1 / 12 * 100%);
+      content: "";
+      flex-shrink: 0;
+    }
+    @media (width >= 48rem) {
+      gap: calc(var(--spacing) * 5);
+      &::before {
+        content: "";
+        width: calc(1 / 8 * 100%);
+      }
+      &::after {
+        content: "";
+        width: calc(1 / 8 * 100%);
+      }
+    }
+  }
+  .slide {
+    position: relative;
+    width: calc(5 / 6 * 100%);
+    flex-shrink: 0;
+    scroll-snap-align: center;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    border-width: 1px;
+    border-color: var(--color-line);
+    background-color: var(--color-surface);
+    @media (width >= 48rem) {
+      width: calc(3 / 4 * 100%);
+    }
+  }
+  .count {
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    letter-spacing: var(--text-title--letter-spacing);
+    font-weight: var(--font-weight-heading);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    html:not(:global(.js)) & {
+      display: none;
+    }
+  }
+  .separator {
+    color: var(--color-muted);
+  }
+  .control {
+    display: grid;
+    width: calc(var(--spacing) * 11);
+    height: calc(var(--spacing) * 11);
+    place-items: center;
+    border-radius: var(--radius-pill);
+    border-width: 1px;
+    border-color: var(--color-line);
+    color: var(--color-ink);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: var(--default-transition-timing-function);
+    transition-duration: var(--default-transition-duration);
+    &:hover {
+      @media (hover: hover) {
+        border-color: var(--color-accent);
+        color: var(--color-accent);
+      }
+    }
+    &:focus-visible {
+      outline-style: solid;
+      outline-width: 2px;
+      outline-offset: 2px;
+      outline-color: var(--color-focus);
+    }
+    &[aria-disabled="true"] {
+      cursor: default;
+      border-color: var(--color-line);
+      color: var(--color-muted);
+      opacity: 50%;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: none;
+    }
+    html:not(:global(.js)) & {
+      display: none;
+    }
+  }
+  .root {
+    position: relative;
+  }
+}

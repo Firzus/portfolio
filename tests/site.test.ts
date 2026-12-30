@@ -1,3 +1,4 @@
+import { declarations, stylesheets } from "./styles";
 import { nameMark } from "../src/components/motion/lettering";
 import { parse, type HTMLElement } from "node-html-parser";
 import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
@@ -107,19 +108,20 @@ describe.each(pages)("$path rendered by the server", ({ path, lang, texts, switc
     const mark = home?.querySelector("svg[data-slot=name-mark]");
     expect(mark?.getAttribute("aria-hidden")).toBe("true");
     expect(mark?.querySelector("path")?.getAttribute("d")).toBe(nameMark.d);
-    expect(home?.querySelector(".sr-only")?.text).toBe("Lilian PRIEU");
+    expect(home?.querySelector("[data-accessible-name]")?.text).toBe("Lilian PRIEU");
     expect(home?.text).not.toContain("LP");
   });
 
   test("keeps the header at the top of the screen, and anchors clear of it", async () => {
     const html = await page(path);
-    const header = html.querySelector("header")?.classList;
-    expect(header?.contains("sticky")).toBe(true);
-    expect(header?.contains("top-0")).toBe(true);
-    // Opaque, so the page does not show through it while scrolling.
-    expect(header?.contains("bg-ground")).toBe(true);
-    // An in-page link (#projects) must not land its target under the header.
-    expect(html.querySelector("html")?.classList.contains("scroll-pt-16")).toBe(true);
+    const css = await stylesheets(html, server.origin);
+    const header = declarations(css, html.querySelector("header"));
+    expect(header).toContain("position:sticky");
+    expect(header).toContain("top:0");
+    expect(header).toContain("background-color:var(--color-ground)");
+    const height = header.match(/(?:^|;)height:([^;]+)/)?.[1];
+    expect(height).toBeTruthy();
+    expect(declarations(css, html.querySelector("html"))).toContain("scroll-padding-top:" + height);
   });
 
   test("preloads the Rubik font served by the site", async () => {
@@ -217,9 +219,9 @@ describe.each(homes)(
       const headings = html.querySelectorAll("h1");
       expect(headings).toHaveLength(1);
       const heading = headings[0];
-      expect(heading?.querySelector(".sr-only")?.text).toContain("Lilian PRIEU");
+      expect(heading?.querySelector("[data-accessible-name]")?.text).toContain("Lilian PRIEU");
       expect(heading?.text).toContain("Lilian PRIEU");
-      heading?.querySelector(".sr-only")?.remove();
+      heading?.querySelector("[data-accessible-name]")?.remove();
       expect(heading?.text.trim()).toBe(jobTitle);
     });
 

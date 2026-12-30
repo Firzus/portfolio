@@ -1,0 +1,88 @@
+.scene {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  border-top-width: 1px;
+  border-color: var(--color-editor-line);
+  background-color: var(--color-editor-recess);
+  padding-inline: calc(var(--spacing) * 3);
+  padding-block: calc(var(--spacing) * 2.5);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-editor-ink);
+}
+.badge {
+  display: grid;
+  width: calc(var(--spacing) * 9);
+  height: calc(var(--spacing) * 9);
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  border-width: 1px;
+  border-color: var(--color-editor-line);
+  background-color: var(--color-editor-card);
+  &[data-object-state="destroyed"] {
+    border-style: dashed;
+  }
+}
+.active {
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+  color: var(--color-accent);
+}
+.inactive {
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+  color: color-mix(in oklab, var(--color-editor-muted) 40%, transparent);
+}
+.details {
+  min-width: 0;
+  flex: 1;
+}
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-editor-muted);
+}
+.accessible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}
+.control {
+  height: calc(var(--spacing) * 7);
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-editor-control);
+  padding-inline: calc(var(--spacing) * 2.5);
+  font-weight: var(--font-weight-medium);
+  &:hover {
+    @media (hover: hover) {
+      background-color: var(--color-editor-control-hover);
+    }
+  }
+}
+.action {
+  display: grid;
+  width: calc(var(--spacing) * 7);
+  height: calc(var(--spacing) * 7);
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  &:hover {
+    @media (hover: hover) {
+      background-color: var(--color-editor-card-hover);
+    }
+  }
+}
+.icon {
+  width: calc(var(--spacing) * 3.5);
+  height: calc(var(--spacing) * 3.5);
+}

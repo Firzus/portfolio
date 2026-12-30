@@ -1,7 +1,6 @@
-import gsap from "gsap";
+import styles from "./ScrollBar.module.css";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { hasFinePointer, prefersReducedMotion } from "../../lib/motion";
-import { scrollPageTo } from "./pageScroll";
 import { thumbLayout } from "./scrollbarLayout";
 
 /**
@@ -33,17 +32,7 @@ export function ScrollBar() {
     const drop = thumb.current;
     if (!active || !bar || !drop) return;
     const still = prefersReducedMotion();
-    const settle = gsap
-      .delayedCall(0.12, () => {
-        gsap.to(drop, {
-          scaleY: 1,
-          scaleX: 1,
-          duration: 0.5,
-          ease: "back.out(1.6)",
-          overwrite: true,
-        });
-      })
-      .pause();
+    let settle = 0;
     let lastY = window.scrollY;
     let lastT = performance.now();
     let idle = 0;
@@ -57,7 +46,7 @@ export function ScrollBar() {
         scroll: window.scrollY,
       });
       drop.style.height = `${size}px`;
-      gsap.set(drop, { y: offset });
+      drop.style.translate = "0 " + offset + "px";
       const state = bar.dataset.state;
       if (!scrollable) bar.dataset.state = "hidden";
       else if (!state || state === "hidden") bar.dataset.state = "idle";
@@ -89,15 +78,13 @@ export function ScrollBar() {
         // A fast scroll pulls the drop long and thin, toward where the page is heading.
         const amount = Math.min(Math.abs(speed) * 0.12, 0.25);
         drop.style.transformOrigin = speed > 0 ? "50% 0%" : "50% 100%";
-        gsap.to(drop, {
-          scaleY: 1 + amount,
-          scaleX: 1 - amount * 0.2,
-          duration: 0.25,
-          ease: "power3.out",
-          overwrite: true,
-        });
-        // Once the scroll stops feeding it, the drop springs back to its round shape.
-        settle.restart(true);
+        drop.dataset.stretching = "";
+        drop.style.scale = 1 - amount * 0.2 + " " + (1 + amount);
+        window.clearTimeout(settle);
+        settle = window.setTimeout(() => {
+          delete drop.dataset.stretching;
+          drop.style.removeProperty("scale");
+        }, 120);
       });
     };
 
@@ -112,7 +99,7 @@ export function ScrollBar() {
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(idle);
-      settle.kill();
+      window.clearTimeout(settle);
       resize.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", layout);
@@ -133,7 +120,10 @@ export function ScrollBar() {
     drop.setPointerCapture(e.pointerId);
     bar.dataset.dragging = "";
     const move = (ev: PointerEvent) =>
-      scrollPageTo(startScroll + ((ev.clientY - startY) / room) * span, true);
+      window.scrollTo({
+        top: startScroll + ((ev.clientY - startY) / room) * span,
+        behavior: "instant",
+      });
     const up = () => {
       delete bar.dataset.dragging;
       drop.removeEventListener("pointermove", move);
@@ -152,7 +142,7 @@ export function ScrollBar() {
     const r = bar.getBoundingClientRect();
     const span = document.documentElement.scrollHeight - window.innerHeight;
     const at = (e.clientY - r.top - drop.offsetHeight / 2) / (r.height - drop.offsetHeight);
-    scrollPageTo(Math.max(0, Math.min(1, at)) * span, false);
+    window.scrollTo({ top: Math.max(0, Math.min(1, at)) * span });
   };
 
   if (!active) return null;
@@ -163,14 +153,9 @@ export function ScrollBar() {
       data-slot="scrollbar"
       data-state="idle"
       onPointerDown={jump}
-      className="group fixed top-2 right-0 bottom-2 z-90 w-4 data-[state=hidden]:hidden"
+      className={styles.track}
     >
-      <div
-        ref={thumb}
-        data-slot="scrollbar-thumb"
-        onPointerDown={drag}
-        className="absolute top-0 right-1 w-1.5 cursor-grab rounded-full bg-ink/30 opacity-40 will-change-transform group-hover:w-2 group-hover:bg-ink/50 group-hover:opacity-100 group-data-[dragging]:w-2 group-data-[dragging]:cursor-grabbing group-data-[dragging]:bg-accent group-data-[dragging]:opacity-100 group-data-[state=active]:opacity-100"
-      />
+      <div ref={thumb} data-slot="scrollbar-thumb" onPointerDown={drag} className={styles.thumb} />
     </div>
   );
 }

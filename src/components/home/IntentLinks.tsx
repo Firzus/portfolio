@@ -1,4 +1,5 @@
-import { ArrowRight, ArrowUpRight, Brain, Gamepad, Mail, Puzzle, Tools } from "iconoir-react";
+import styles from "./IntentLinks.module.css";
+import { ArrowRight, ArrowUpRight, Brain, Gamepad, Mail, Puzzle, Tools } from "../ui/icons";
 import type * as React from "react";
 import { contact } from "../../content/contact";
 import { findProject, projectHref } from "../../content/projects";
@@ -141,12 +142,12 @@ export function IntentLinks() {
   return (
     <Band aria-labelledby="intents-heading">
       <div>
-        <h2 id="intents-heading" data-reveal className="font-display text-head font-heading">
+        <h2 id="intents-heading" data-reveal className={styles.heading}>
           {m.home_paths_heading()}
         </h2>
-        <p className="mt-4 max-w-md text-body text-muted">{m.home_paths_intro()}</p>
+        <p className={styles.intro}>{m.home_paths_intro()}</p>
       </div>
-      <div className="mt-14 flex flex-col gap-14">
+      <div className={styles.list}>
         {intents().map((intent) => (
           <IntentBlock key={intent.key} intent={intent} />
         ))}
@@ -159,27 +160,20 @@ function IntentBlock({ intent }: { intent: Intent }) {
   const { Icon } = intent;
   const { hover, bind } = useHover();
   return (
-    <div {...bind} data-intent className="group/intent grid gap-6 lg:grid-cols-5 lg:gap-16">
-      <div className="flex gap-5 lg:col-span-2">
+    <div {...bind} data-intent className={styles.intent}>
+      <div className={styles.header}>
         {/* A drop that slowly changes shape, filled with a live shader, under a crisp pictogram
             that lifts while the block is hovered. */}
-        <div
-          aria-hidden="true"
-          data-drop
-          className="relative isolate grid size-14 shrink-0 place-items-center overflow-hidden"
-        >
-          <ShaderLayer scene={intent.scene} hover={hover} className="-z-10" />
-          <Icon
-            aria-hidden="true"
-            className="size-7 transition-transform duration-500 ease-out group-hover/intent:-translate-y-0.5 group-hover/intent:scale-110 motion-reduce:transition-none"
-          />
+        <div aria-hidden="true" data-drop className={styles.drop}>
+          <ShaderLayer scene={intent.scene} hover={hover} className={styles.shader} />
+          <Icon aria-hidden="true" className={styles.icon} />
         </div>
         <div>
-          <p className="text-caption font-medium text-muted">{intent.tag}</p>
-          <h3 className="mt-1 font-display text-title">{intent.question}</h3>
+          <p className={styles.number}>{intent.tag}</p>
+          <h3 className={styles.title}>{intent.question}</h3>
         </div>
       </div>
-      <ul className="border-t border-line lg:col-span-3">
+      <ul className={styles.links}>
         {intent.rows.map((row) => (
           <li key={row.key} data-intent-row={row.key} data-reveal>
             <IntentRow row={row} />
@@ -191,12 +185,12 @@ function IntentBlock({ intent }: { intent: Intent }) {
 }
 
 function IntentRow({ row }: { row: Row }) {
-  const type = <span className="w-20 shrink-0 text-caption text-muted">{row.type}</span>;
+  const type = <span className={styles.label}>{row.type}</span>;
   if (!row.href) {
     return (
       <RowPlaceholder>
         {type}
-        <span className="flex-1">
+        <span className={styles.value}>
           {row.label}
           <ProvisionalMark />
         </span>
@@ -207,8 +201,8 @@ function IntentRow({ row }: { row: Row }) {
   return (
     <RowLink href={row.href}>
       {type}
-      <span className="flex-1">{row.label}</span>
-      <Arrow aria-hidden="true" className="size-4 text-muted group-hover:text-accent" />
+      <span className={styles.value}>{row.label}</span>
+      <Arrow aria-hidden="true" className={styles.arrow} />
     </RowLink>
   );
 }

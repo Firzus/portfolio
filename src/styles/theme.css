@@ -1,0 +1,180 @@
+/*
+ * Rubik, served with the site (latin subset only) rather than from a font CDN: no third-party
+ * request, and the page head preloads it. SIL Open Font License.
+ */
+@font-face {
+  font-family: "Rubik";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("/fonts/rubik.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Palette */
+  --color-field: #08070e;
+  --color-ground: #0c0b14;
+  --color-surface: #14121f;
+  --color-ink: #ece9f5;
+  --color-muted: #a29db3;
+  --color-accent: #9d8cff;
+  --color-accent-ink: #0c0a1a;
+  --color-focus: var(--color-accent);
+  --color-line: rgb(236 233 245 / 0.08);
+  --color-deep: #2a1b8f;
+  --color-pill: #221f33;
+
+  /* Atelier */
+  --color-editor-window: #202020;
+  --color-editor-card: #3c3c3c;
+  --color-editor-card-hover: #454545;
+  --color-editor-recess: #2e2e2e;
+  --color-editor-control: #515151;
+  --color-editor-control-hover: #5a5a5a;
+  --color-editor-field: #1c1c1c;
+  --color-editor-line: #262626;
+  --color-editor-ink: #d2d2d2;
+  --color-editor-muted: #b0b0b0;
+  --color-editor-running: rgb(99 218 123 / 0.22);
+  --color-atelier-ember: #e63a2e;
+  --color-atelier-violet: #5b3fa8;
+  --color-atelier-deep: #31215f;
+  --color-atelier-paper: #f4f1ec;
+  --color-atelier-red: #ff5140;
+
+  /* Shaders */
+  --color-shader-mid: #4b3df0;
+  --color-shader-bright: #a48bff;
+  --color-shader-button-dark: #8f7cff;
+  --color-shader-button-light: #cfc5ff;
+  --color-shader-button-fold: #9483ff;
+
+  /* Typography */
+  --font-mono: ui-monospace, monospace;
+  --font-sans: "Rubik", system-ui, sans-serif;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --tracking-tight: -0.025em;
+  --tracking-normal: 0em;
+  --leading-relaxed: 1.625;
+  --font-display: var(--font-sans);
+  --font-weight-heading: 650;
+  --text-menu: clamp(2.5rem, 14vw, 4.5rem);
+  --text-menu--line-height: 1;
+  --text-menu--letter-spacing: -0.03em;
+  --text-display: clamp(2.25rem, 1.2rem + 4.4vw, 4.75rem);
+  --text-display--line-height: 0.94;
+  --text-display--letter-spacing: -0.025em;
+  --text-head: clamp(1.875rem, 1.35rem + 1.5vw, 2.75rem);
+  --text-head--line-height: 1.04;
+  --text-head--letter-spacing: -0.025em;
+  --text-lead: clamp(1.125rem, 1.02rem + 0.35vw, 1.3125rem);
+  --text-lead--line-height: 1.35;
+  --text-body: clamp(1rem, 0.96rem + 0.15vw, 1.09375rem);
+  --text-body--line-height: 1.55;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.25;
+  --text-title--letter-spacing: -0.015em;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.4;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.35;
+  --text-label--letter-spacing: 0.14em;
+
+  /* Layout */
+  --spacing: 0.25rem;
+  --container-md: 28rem;
+  --container-lg: 32rem;
+  --container-xl: 36rem;
+  --container-2xl: 42rem;
+  --container-5xl: 64rem;
+  --aspect-video: 16 / 9;
+  --aspect-picture: 16 / 10;
+  --aspect-tile: 4 / 3;
+  --container-column: 88rem;
+
+  /* Shape and elevation */
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-pill: 999rem;
+  --shadow-panel:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent),
+    0 25px 50px -12px rgb(0 0 0 / 25%);
+  --shape-drop-1: 46% 54% 58% 42% / 44% 46% 54% 56%;
+  --shape-drop-2: 58% 42% 44% 56% / 52% 60% 40% 48%;
+  --shape-drop-3: 40% 60% 52% 48% / 60% 42% 58% 40%;
+  --shape-drop-4: 54% 46% 40% 60% / 42% 54% 46% 58%;
+
+  /* Motion */
+  --wheel-easing: 0.09; /* Fraction of the remaining distance covered per frame at 60 Hz. */
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-medium: 300ms;
+  --duration-slow: 500ms;
+  --duration-fade: 700ms;
+  --duration-sink: 750ms;
+  --duration-spread: 850ms;
+  --duration-menu: 800ms;
+  --duration-dismiss: 550ms;
+  --duration-drop: 9s;
+  --ease-spread: cubic-bezier(0.65, 0, 0.15, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-fold: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-orbit: cubic-bezier(0.45, 0, 0.55, 1);
+
+  --duration-quick: 200ms;
+  --duration-stretch: 250ms;
+  --duration-lead: 450ms;
+  --duration-trail: 750ms;
+  --duration-settle: 1s;
+  --duration-drain: 600ms;
+  --duration-pour: 900ms;
+  --duration-ripple: 1.6s;
+  --reveal-stagger: 75ms;
+  --ease-elastic: linear(
+    0,
+    0.51 5%,
+    0.92 10%,
+    1.18 15%,
+    1.23 20%,
+    1.16 25%,
+    1.06 30%,
+    0.95 40%,
+    0.97 50%,
+    1.01 60%,
+    1
+  );
+  --ease-trail: linear(
+    0,
+    0.42 6%,
+    0.73 12%,
+    1.02 18%,
+    1.12 25%,
+    1.11 32%,
+    1.05 42%,
+    1 54%,
+    0.99 65%,
+    1
+  );
+  --duration-lettering: 1.2s;
+  --duration-sweep: 2.2s;
+  --duration-wave: 1.6s;
+  --duration-fill: 900ms;
+  --duration-finish: 600ms;
+  --duration-curtain: 1.15s;
+  --delay-film: 70ms;
+  --ease-exit: cubic-bezier(0.55, 0, 0.78, 0);
+}

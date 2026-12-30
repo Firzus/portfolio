@@ -1,5 +1,6 @@
+import styles from "./GithubActivity.module.css";
 import { getRouteApi } from "@tanstack/react-router";
-import { ArrowUpRight, Github } from "iconoir-react";
+import { ArrowUpRight, Github } from "../ui/icons";
 import { contact } from "../../content/contact";
 import type { GithubActivityData } from "../../lib/github-activity-fn";
 import { cn } from "../../lib/utils";
@@ -49,34 +50,28 @@ export function GithubActivity() {
   const columns = weeks(activity);
   const months = monthStarts(columns, locale);
   // A phone shows the last half-year only: the whole year would shrink each day to a few pixels.
-  const phoneHidden = (x: number) => x < columns.length - phoneWeeks && "max-sm:hidden";
+  const phoneHidden = (x: number) => x < columns.length - phoneWeeks && styles.older;
   return (
-    <div data-slot="github-activity" className="mt-14 max-w-xl">
-      <div className="flex items-center gap-2 text-caption text-muted">
-        <Github aria-hidden="true" className="size-4" />
+    <div data-slot="github-activity" className={styles.activity}>
+      <div className={styles.header}>
+        <Github aria-hidden="true" className={styles.icon} />
         <span>
-          {m.home_github_label()} <span className="font-medium text-ink">@{activity.user}</span>
+          {m.home_github_label()} <span className={styles.account}>@{activity.user}</span>
         </span>
-        <TextLink href={contact.github} className="ml-auto gap-1">
+        <TextLink href={contact.github} className={styles.profile}>
           {m.home_github_profile()}
-          <ArrowUpRight aria-hidden="true" className="size-3.5" />
+          <ArrowUpRight aria-hidden="true" className={styles.arrow} />
         </TextLink>
       </div>
-      <div aria-hidden="true" className="mt-3.5">
-        <div
-          data-slot="contribution-grid"
-          className="grid auto-cols-fr grid-flow-col grid-rows-7 gap-0.5"
-        >
+      <div aria-hidden="true" className={styles.calendar}>
+        <div data-slot="contribution-grid" className={styles.grid}>
           {columns.flatMap((column, x) =>
             column.map((day, y) =>
               day ? (
                 <span
                   key={day.date}
                   data-level={day.level}
-                  className={cn(
-                    "aspect-square rounded-xs bg-ink/5 data-[level=1]:bg-deep/70 data-[level=2]:bg-deep data-[level=3]:bg-shader-mid data-[level=4]:bg-accent",
-                    phoneHidden(x),
-                  )}
+                  className={cn(styles.day, phoneHidden(x))}
                 />
               ) : (
                 <span key={`${x}-${y}`} className={cn(phoneHidden(x))} />
@@ -84,12 +79,12 @@ export function GithubActivity() {
             ),
           )}
         </div>
-        <div className="mt-1.5 grid auto-cols-fr grid-flow-col text-label tracking-normal text-muted">
+        <div className={styles.months}>
           {months.map((month, x) => (
-            <span key={x} className={cn("relative h-4", phoneHidden(x))}>
+            <span key={x} className={cn(styles.month, phoneHidden(x))}>
               {month && (
                 // Node and the browser can word a short month differently; either is right.
-                <span suppressHydrationWarning className="absolute left-0 whitespace-nowrap">
+                <span suppressHydrationWarning className={styles.label}>
                   {month}
                 </span>
               )}
@@ -97,11 +92,9 @@ export function GithubActivity() {
           ))}
         </div>
       </div>
-      <p className="mt-3 flex flex-wrap items-baseline gap-x-2.5">
-        <span className="text-title font-heading tabular-nums">
-          {activity.total.toLocaleString(locale)}
-        </span>
-        <span className="text-caption text-muted">{m.home_github_total()}</span>
+      <p className={styles.summary}>
+        <span className={styles.total}>{activity.total.toLocaleString(locale)}</span>
+        <span className={styles.caption}>{m.home_github_total()}</span>
       </p>
     </div>
   );

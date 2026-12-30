@@ -1,0 +1,91 @@
+.card {
+  border-radius: var(--radius-md);
+}
+.nested {
+  background-color: var(--color-editor-recess);
+}
+.surface {
+  background-color: var(--color-editor-card);
+}
+.running[data-running] {
+  background-color: var(--color-editor-running);
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing);
+  padding-right: var(--spacing);
+}
+.trigger {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  border-radius: var(--radius-md);
+  padding: calc(var(--spacing) * 1.5);
+  text-align: left;
+  &:hover {
+    @media (hover: hover) {
+      background-color: var(--color-editor-card-hover);
+    }
+  }
+}
+.badge {
+  display: grid;
+  width: calc(var(--spacing) * 6);
+  height: calc(var(--spacing) * 6);
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background-color: color-mix(in oklab, var(--color-editor-control) 60%, transparent);
+}
+.title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--font-weight-semibold);
+}
+.summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-editor-muted);
+}
+.chevron {
+  margin-left: auto;
+  width: calc(var(--spacing) * 3.5);
+  height: calc(var(--spacing) * 3.5);
+  flex-shrink: 0;
+  color: var(--color-editor-muted);
+  .trigger[data-open] & {
+    rotate: 180deg;
+  }
+}
+.remove {
+  display: grid;
+  width: calc(var(--spacing) * 6);
+  height: calc(var(--spacing) * 6);
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--color-editor-muted);
+  &:hover {
+    @media (hover: hover) {
+      background-color: var(--color-editor-card-hover);
+      color: var(--color-editor-ink);
+    }
+  }
+}
+.icon {
+  width: calc(var(--spacing) * 3.5);
+  height: calc(var(--spacing) * 3.5);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1.5);
+  border-top-width: 1px;
+  border-color: var(--color-editor-line);
+  padding: calc(var(--spacing) * 2);
+}

@@ -1,5 +1,6 @@
+import styles from "./ErrorPage.module.css";
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { CloudXmark, Refresh, WarningTriangle } from "iconoir-react";
+import { CloudXmark, Refresh, WarningTriangle } from "./ui/icons";
 import { useEffect, useState } from "react";
 import { m } from "../paraglide/messages.js";
 import { localizeHref } from "../paraglide/runtime.js";
@@ -40,11 +41,11 @@ export function ErrorPage({ error }: ErrorComponentProps) {
       kind={kind}
       code={
         kind === "offline" ? (
-          <CloudXmark className="size-20 md:size-24" />
+          <CloudXmark className={styles.icon} />
         ) : kind === "updated" ? (
-          <Refresh className="size-20 md:size-24" />
+          <Refresh className={styles.icon} />
         ) : (
-          <WarningTriangle className="size-20 md:size-24" />
+          <WarningTriangle className={styles.icon} />
         )
       }
       title={texts.title}

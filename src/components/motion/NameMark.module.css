@@ -1,0 +1,30 @@
+@layer components {
+  .mark {
+    height: calc(var(--spacing) * 7);
+    width: auto;
+    overflow: visible;
+    fill: var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark[data-sweeping] {
+    animation: lettering var(--duration-lettering) linear;
+  }
+}
+@keyframes lettering {
+  0% {
+    --swell-position: 0;
+    --swell-amount: 0;
+  }
+  29% {
+    --swell-amount: 1;
+  }
+  62.5% {
+    --swell-amount: 1;
+  }
+  100% {
+    --swell-position: 1;
+    --swell-amount: 0;
+  }
+}

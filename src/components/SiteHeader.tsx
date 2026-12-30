@@ -1,3 +1,4 @@
+import styles from "./SiteHeader.module.css";
 import { Link } from "@tanstack/react-router";
 import { gutter } from "../lib/layout";
 import type { LocalizedPage } from "../lib/site";
@@ -22,9 +23,9 @@ export function SiteHeader({ pages, currentLocale, current }: SiteHeaderProps) {
       data-slot="site-header"
       className={cn(
         gutter,
-        "sticky top-0 z-10 flex h-16 items-center gap-6 border-b border-line bg-ground",
+        styles.header,
         // Without scripts the menu stays a list, which needs a second line on a phone.
-        "no-js:max-md:h-auto no-js:max-md:flex-wrap no-js:max-md:gap-y-1 no-js:max-md:py-2",
+        styles.fallback,
       )}
     >
       <Link
@@ -32,26 +33,28 @@ export function SiteHeader({ pages, currentLocale, current }: SiteHeaderProps) {
         // Animates like the plain links, which use cross-document view transitions.
         viewTransition
         data-home
-        className="flex min-h-11 items-center rounded-md"
+        className={styles.home}
       >
         <NameMark />
-        <span className="sr-only">Lilian PRIEU</span>
+        <span data-accessible-name className={styles.name}>
+          Lilian PRIEU
+        </span>
       </Link>
       <MainNav
         current={current}
         tools={
           pages.some((page) => page.locale !== currentLocale) && (
-            <LanguageSwitcher pages={pages} currentLocale={currentLocale} className="text-body" />
+            <LanguageSwitcher
+              pages={pages}
+              currentLocale={currentLocale}
+              className={styles.mobileLanguage}
+            />
           )
         }
       />
       {/* On a phone the folded menu holds the language link, which leaves the bar to the name and
           the menu button. */}
-      <LanguageSwitcher
-        pages={pages}
-        currentLocale={currentLocale}
-        className="ml-auto js:max-md:hidden"
-      />
+      <LanguageSwitcher pages={pages} currentLocale={currentLocale} className={styles.language} />
     </header>
   );
 }

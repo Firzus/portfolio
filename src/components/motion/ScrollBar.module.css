@@ -1,0 +1,54 @@
+.track {
+  position: fixed;
+  top: calc(var(--spacing) * 2);
+  right: 0;
+  bottom: calc(var(--spacing) * 2);
+  z-index: 90;
+  width: calc(var(--spacing) * 4);
+  &[data-state="hidden"] {
+    display: none;
+  }
+}
+.thumb {
+  position: absolute;
+  top: 0;
+  right: var(--spacing);
+  width: calc(var(--spacing) * 1.5);
+  cursor: grab;
+  border-radius: var(--radius-pill);
+  background-color: color-mix(in oklab, var(--color-ink) 30%, transparent);
+  opacity: 40%;
+  will-change: transform;
+  .track:hover & {
+    @media (hover: hover) {
+      width: calc(var(--spacing) * 2);
+      background-color: color-mix(in oklab, var(--color-ink) 50%, transparent);
+      opacity: 100%;
+    }
+  }
+  .track[data-dragging] & {
+    width: calc(var(--spacing) * 2);
+    cursor: grabbing;
+    background-color: var(--color-accent);
+    opacity: 100%;
+  }
+  .track[data-state="active"] & {
+    opacity: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .thumb {
+    transition:
+      opacity var(--duration-medium),
+      background-color var(--duration-medium),
+      width var(--duration-medium),
+      scale var(--duration-slow) var(--ease-bounce);
+    &[data-stretching] {
+      transition-duration:
+        var(--duration-medium), var(--duration-medium), var(--duration-medium),
+        var(--duration-stretch);
+      transition-timing-function: ease, ease, ease, var(--ease-enter);
+    }
+  }
+}

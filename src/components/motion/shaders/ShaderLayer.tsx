@@ -1,3 +1,4 @@
+import styles from "./ShaderLayer.module.css";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { loaderDone, prefersReducedMotion } from "../../../lib/motion";
 import { cn } from "../../../lib/utils";
@@ -37,7 +38,7 @@ export function ShaderLayer({ scene, hover = false, className }: ShaderLayerProp
       aria-hidden="true"
       data-scene={scene}
       data-state={ready ? "ready" : undefined}
-      className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}
+      className={cn(styles.layer, className)}
     >
       {live && (
         <Suspense fallback={null}>
@@ -45,7 +46,7 @@ export function ShaderLayer({ scene, hover = false, className }: ShaderLayerProp
             scene={scene}
             hover={hover}
             onReady={() => setReady(true)}
-            className="size-full opacity-0 transition-opacity duration-700 ease-out in-data-[state=ready]:opacity-100"
+            className={styles.canvas}
           />
         </Suspense>
       )}

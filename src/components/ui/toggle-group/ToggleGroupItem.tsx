@@ -1,12 +1,11 @@
-import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
+import styles from "./toggle-group.module.css";
+import { Toggle as Primitive } from "@ui-sdk/react/toggle";
+import type { ComponentProps } from "react";
 import { cn } from "../../../lib/utils";
 
-export function ToggleGroupItem({ className, ...props }: TogglePrimitive.Props) {
-  return (
-    <TogglePrimitive
-      data-slot="toggle-group-item"
-      className={cn("rounded-sm px-2 py-0.5 select-none data-pressed:bg-ink/10", className)}
-      {...props}
-    />
-  );
+export function ToggleGroupItem({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof Primitive>, "className"> & { className?: string }) {
+  return <Primitive data-slot="toggle" className={cn(styles.item, className)} {...props} />;
 }

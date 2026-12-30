@@ -1,0 +1,33 @@
+.document {
+  scroll-padding-top: calc(var(--spacing) * 16);
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+}
+.body {
+  background-color: var(--color-field);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media (width >= 48rem) {
+  .outer {
+    padding-inline: calc(var(--spacing) * 2);
+  }
+}
+.column {
+  margin-inline: auto;
+  display: flex;
+  min-height: 100svh;
+  max-width: var(--container-column);
+  flex-direction: column;
+  border-inline-width: 1px;
+  border-color: var(--color-line);
+  background-color: var(--color-ground);
+}
+.main {
+  flex: 1;
+}

@@ -1,10 +1,8 @@
+import styles from "./fields.module.css";
 import { useId, useState } from "react";
 import type * as React from "react";
 import { cn } from "../../lib/utils";
 import { Select, SelectItem, SelectPopup, SelectTrigger } from "../ui/select";
-
-const control =
-  "h-6 rounded-sm border border-editor-line bg-editor-control px-1.5 text-editor-ink hover:bg-editor-control-hover";
 
 /** A label and its control on one row, the label column first, as in Unity's Inspector. */
 function FieldRow({
@@ -21,11 +19,11 @@ function FieldRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-5 items-center gap-2">
-      <label id={labelId} htmlFor={htmlFor} className={indent ? "col-span-2 pl-3" : "col-span-2"}>
+    <div className={styles.row}>
+      <label id={labelId} htmlFor={htmlFor} className={indent ? styles.indented : styles.label}>
         {label}
       </label>
-      <div className="col-span-3 min-w-0">{children}</div>
+      <div className={styles.field}>{children}</div>
     </div>
   );
 }
@@ -42,7 +40,7 @@ export function StaticField({
 }) {
   return (
     <FieldRow label={label} indent={indent}>
-      <div className={cn(control, "flex items-center hover:bg-editor-control")}>{value}</div>
+      <div className={cn(styles.control, styles.staticValue)}>{value}</div>
     </FieldRow>
   );
 }
@@ -72,17 +70,10 @@ export function ChoiceField<Value extends string>({
           if (next !== null) onChange(next as Value);
         }}
       >
-        <SelectTrigger aria-labelledby={labelId} className={control} />
-        <SelectPopup
-          lang="en"
-          className="border-editor-line bg-editor-card text-caption text-editor-ink"
-        >
+        <SelectTrigger aria-labelledby={labelId} className={styles.control} />
+        <SelectPopup lang="en" className={styles.popup}>
           {items.map((item) => (
-            <SelectItem
-              key={item.value}
-              value={item.value}
-              className="data-highlighted:bg-editor-control-hover"
-            >
+            <SelectItem key={item.value} value={item.value} className={styles.option}>
               {item.label}
             </SelectItem>
           ))}
@@ -130,7 +121,7 @@ export function NumberField({
         onKeyDown={(event) => {
           if (event.key === "Enter") commit();
         }}
-        className={cn(control, "w-full bg-editor-field hover:bg-editor-field")}
+        className={cn(styles.control, styles.input)}
       />
     </FieldRow>
   );
@@ -154,7 +145,7 @@ export function TextField({
         value={value}
         maxLength={60}
         onChange={(event) => onChange(event.target.value)}
-        className={cn(control, "w-full bg-editor-field hover:bg-editor-field")}
+        className={cn(styles.control, styles.input)}
       />
     </FieldRow>
   );

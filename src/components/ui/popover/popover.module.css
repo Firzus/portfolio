@@ -1,0 +1,12 @@
+@layer components {
+  .popup {
+    border-radius: var(--radius-lg);
+    border-width: 1px;
+    border-color: var(--color-line);
+    background-color: var(--color-surface);
+    outline-style: none;
+    margin: 0;
+    max-height: var(--available-height);
+    overflow-y: auto;
+  }
+}

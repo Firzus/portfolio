@@ -1,3 +1,4 @@
+import styles from "./thumbnail.module.css";
 import type * as React from "react";
 import { useMemo } from "react";
 import { cn, mergeRefs } from "../../../lib/utils";
@@ -20,10 +21,7 @@ export function Thumbnail({
       ref={refs}
       data-slot="thumbnail"
       loading={loading}
-      className={cn(
-        "aspect-picture w-full rounded-lg border border-line bg-surface object-cover",
-        className,
-      )}
+      className={cn(styles.image, className)}
       {...props}
     />
   );
