@@ -1,44 +1,48 @@
-import { parse } from "node-html-parser";
-import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
+import { describe, expect, test } from "vite-plus/test";
 import {
   createRefreshingCache,
   fetchContributions,
   readCalendar,
 } from "../src/lib/github-activity";
 import activity from "../src/content/github-activity.json";
-import { startServer, type RunningServer } from "./server";
+import { useTestServer } from "./server";
 
-const calendar = {
-  data: {
-    user: {
-      contributionsCollection: {
-        contributionCalendar: {
-          totalContributions: 5273,
-          weeks: [
-            {
-              contributionDays: [
-                { date: "2025-11-10", contributionLevel: "SECOND_QUARTILE" },
-                { date: "2025-11-09", contributionLevel: "NONE" },
-              ],
-            },
-            { contributionDays: [{ date: "2025-11-11", contributionLevel: "FOURTH_QUARTILE" }] },
-          ],
-        },
-      },
-    },
-  },
-};
+const days = Array.from({ length: 365 }, (_, index) => ({
+  date: new Date(Date.UTC(2025, 0, index + 1)).toISOString().slice(0, 10),
+  contributionLevel: ["NONE", "SECOND_QUARTILE", "FOURTH_QUARTILE"][index % 3]!,
+}));
+
+function calendar(contributionDays = days, totalContributions = 5273) {
+  const weeks = [
+    { contributionDays: contributionDays.slice(7) },
+    { contributionDays: contributionDays.slice(0, 7) },
+  ];
+  const contributionCalendar = { totalContributions, weeks };
+  return { data: { user: { contributionsCollection: { contributionCalendar } } } };
+}
 
 describe("reading GitHub's contribution calendar", () => {
   test("takes the yearly total and every day's level, in date order", () => {
-    expect(readCalendar(calendar)).toEqual({
-      total: 5273,
-      days: [
-        { date: "2025-11-09", level: 0 },
-        { date: "2025-11-10", level: 2 },
-        { date: "2025-11-11", level: 4 },
-      ],
-    });
+    const result = readCalendar(calendar());
+    expect(result.total).toBe(5273);
+    expect(result.days.map((day) => day.date)).toEqual(days.map((day) => day.date));
+    expect(result.days.slice(0, 3).map((day) => day.level)).toEqual([0, 2, 4]);
+  });
+
+  test("rejects incomplete or malformed years before replacing the saved calendar", () => {
+    expect(() => readCalendar(calendar(days.slice(1)))).toThrow();
+    expect(() => readCalendar(calendar(days, -1))).toThrow();
+    expect(() => readCalendar(calendar(days, 0.5))).toThrow();
+    for (const date of ["2025-01-02", "2024-12-31", "2024-12-32"]) {
+      expect(() =>
+        readCalendar(calendar([{ date, contributionLevel: "NONE" }, ...days.slice(1)])),
+      ).toThrow();
+    }
+    expect(() =>
+      readCalendar(
+        calendar([{ date: "2025-01-01", contributionLevel: "UNKNOWN" }, ...days.slice(1)]),
+      ),
+    ).toThrow();
   });
 
   test("refuses an answer without a calendar rather than showing an empty year", () => {
@@ -52,7 +56,7 @@ describe("reading GitHub's contribution calendar", () => {
     const calls: { url: string; init: RequestInit }[] = [];
     const fake = async (url: string, init: RequestInit) => {
       calls.push({ url, init });
-      return Response.json(calendar);
+      return Response.json(calendar());
     };
     const result = await fetchContributions({ user: "Firzus", token: "t0ken", fetch: fake });
     expect(result.total).toBe(5273);
@@ -132,25 +136,22 @@ describe("the weekly copy of the calendar kept by the server", () => {
 });
 
 describe("the GitHub block of the home page", () => {
-  let server: RunningServer;
-  beforeAll(async () => {
-    server = await startServer();
-  });
-  afterAll(() => server?.stop());
-
-  const block = async (path: string) => {
-    const response = await fetch(new URL(path, server.origin));
-    return parse(await response.text()).querySelector("[data-slot=github-activity]");
-  };
+  const { page } = useTestServer();
 
   test.each([
     ["/", "fr-FR", "contributions sur les 12 derniers mois"],
     ["/en/", "en-US", "contributions in the last 12 months"],
   ])("on %s shows the saved year", async (path, locale, label) => {
-    const el = await block(path);
+    const el = (await page(path)).querySelector("[data-slot=github-activity]");
     expect(el?.querySelector("a[href='https://github.com/Firzus']")).toBeTruthy();
     expect(el?.text).toContain(activity.total.toLocaleString(locale));
     expect(el?.text).toContain(label);
+    const date = activity.days.at(-1)!.date;
+    const time = el?.querySelector("time");
+    expect(time?.getAttribute("datetime")).toBe(date);
+    expect(time?.text).toBe(
+      new Date(date).toLocaleDateString(locale, { timeZone: "UTC", dateStyle: "long" }),
+    );
     const cells = el?.querySelectorAll("[data-level]") ?? [];
     expect(cells.map((c) => c.getAttribute("data-level"))).toEqual(
       activity.days.map((day) => String(day.level)),
@@ -158,8 +159,7 @@ describe("the GitHub block of the home page", () => {
   });
 
   test("replaces the three figures of the hero", async () => {
-    const response = await fetch(new URL("/", server.origin));
-    const html = parse(await response.text());
+    const html = await page("/");
     expect(html.querySelector("section dl [data-slot=stat]")).toBeNull();
   });
 });

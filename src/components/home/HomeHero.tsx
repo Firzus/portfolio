@@ -1,7 +1,7 @@
 import styles from "./HomeHero.module.css";
 import { contact } from "../../content/contact";
 import { projects, projectHref } from "../../content/projects";
-import { gutter } from "../../lib/layout";
+import layout from "../../lib/layout.module.css";
 import { cn } from "../../lib/utils";
 import { m } from "../../paraglide/messages.js";
 import { ShaderLayer, useHover } from "../motion/shaders/ShaderLayer";
@@ -10,17 +10,17 @@ import { GithubActivity } from "./GithubActivity";
 
 export function HomeHero() {
   return (
-    <section className={styles.hero}>
-      <div className={cn(gutter, styles.intro)}>
+    <section className={layout.hero}>
+      <div className={cn(layout.gutter, styles.intro)}>
         {/* The name stays in the header; the heading still carries it for screen readers. */}
-        <h1 className={styles.title}>
-          <span data-accessible-name className={styles.name}>
+        <h1 className={layout.pageTitle}>
+          <span data-accessible-name className={layout.visuallyHidden}>
             Lilian PRIEU,{" "}
           </span>
           {m.job_title()}
         </h1>
         <p className={styles.lead}>{m.home_hero_lead()}</p>
-        <div className={styles.actions}>
+        <div className={layout.actionGroup}>
           <LinkButton href="#projects">{m.home_hero_projects_cta()}</LinkButton>
           <LinkButton href={contact.email} variant="outline">
             {m.home_hero_contact_cta()}

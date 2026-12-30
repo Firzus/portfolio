@@ -35,7 +35,7 @@ import {
   type Step,
 } from "./behaviour";
 import { ChoiceField, NumberField, StaticField, TextField } from "./fields";
-import { editorLabels, keyCodes, keyLabels } from "./labels";
+import { editorLabels, keyCodes } from "./labels";
 import { NodeCard } from "./NodeCard";
 import { NodePicker } from "./NodePicker";
 import { AtelierMark } from "./AtelierMark";
@@ -109,10 +109,11 @@ export function AtelierDemo({ className }: { className?: string }) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const keyName = keyLabels[behaviour.key];
   // Each line keeps its id, so the live console announces only the new line.
-  const log = (text: string) =>
-    setLines((previous) => [...previous, { id: lineCount.current++, text }].slice(-5));
+  function log(text: string) {
+    const line = { id: lineCount.current++, text };
+    setLines((previous) => [...previous, line].slice(-5));
+  }
 
   function play(steps: Step[], from: number) {
     for (let index = from; index < steps.length; index++) {
@@ -151,16 +152,16 @@ export function AtelierDemo({ className }: { className?: string }) {
 
   function fire() {
     if (!listens(objectRef.current)) {
-      log(m.demo_log_not_listening({ key: keyName }));
+      log(m.demo_log_not_listening({ key: behaviour.key }));
       return;
     }
     // The trigger's run policy is Ignore: a press while a run is in flight starts nothing.
     if (busy.current) {
-      log(m.demo_log_busy({ key: keyName }));
+      log(m.demo_log_busy({ key: behaviour.key }));
       return;
     }
     busy.current = true;
-    log(m.demo_log_started({ key: keyName }));
+    log(m.demo_log_started({ key: behaviour.key }));
     play(plan(behaviour.instructions, objectRef.current), 0);
   }
 
@@ -191,8 +192,6 @@ export function AtelierDemo({ className }: { className?: string }) {
     setBehaviour(removeNode(behaviour, id));
     frame.current?.focus();
   }
-
-  const edit = (next: typeof behaviour) => setBehaviour(next);
 
   return (
     <div
@@ -229,11 +228,11 @@ export function AtelierDemo({ className }: { className?: string }) {
               label={editorLabels.key}
               indent
               value={behaviour.key}
-              items={(Object.keys(keyLabels) as InputKey[]).map((key) => ({
+              items={(Object.keys(keyCodes) as InputKey[]).map((key) => ({
                 value: key,
-                label: keyLabels[key],
+                label: key,
               }))}
-              onChange={(key) => edit({ ...behaviour, key })}
+              onChange={(key) => setBehaviour({ ...behaviour, key })}
             />
             <ChoiceField
               label={editorLabels.on}
@@ -242,7 +241,7 @@ export function AtelierDemo({ className }: { className?: string }) {
                 { value: "Pressed" as const, label: editorLabels.pressed },
                 { value: "Released" as const, label: editorLabels.released },
               ]}
-              onChange={(on) => edit({ ...behaviour, on })}
+              onChange={(on) => setBehaviour({ ...behaviour, on })}
             />
           </NodeCard>
 
@@ -277,8 +276,8 @@ export function AtelierDemo({ className }: { className?: string }) {
             >
               <InstructionFields
                 node={node}
-                onChange={(fields) => edit(updateInstruction(behaviour, node.id, fields))}
-                onAddCondition={(type) => edit(addCondition(behaviour, node.id, type))}
+                onChange={(fields) => setBehaviour(updateInstruction(behaviour, node.id, fields))}
+                onAddCondition={(type) => setBehaviour(addCondition(behaviour, node.id, type))}
                 onRemoveCondition={remove}
               />
             </NodeCard>
@@ -286,20 +285,20 @@ export function AtelierDemo({ className }: { className?: string }) {
           <NodePicker
             kind="instruction"
             runnable={runnableInstructions}
-            onPick={(type) => edit(addInstruction(behaviour, type))}
+            onPick={(type) => setBehaviour(addInstruction(behaviour, type))}
           />
         </div>
         <ScenePreview
           object={object}
           lines={lines}
-          keyName={keyName}
+          keyName={behaviour.key}
           onPress={fire}
           onReset={resetScene}
         />
       </div>
       <p data-demo-hint className={styles.status}>
         <span aria-hidden="true" className={styles.light} />
-        {m.demo_hint({ key: keyName })}
+        {m.demo_hint({ key: behaviour.key })}
       </p>
     </div>
   );

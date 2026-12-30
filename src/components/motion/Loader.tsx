@@ -6,12 +6,6 @@ import { nameMark } from "./lettering";
 import { drawSwell } from "./wave";
 
 /*
- * The loading screen of the first page of a session: drops merging under a goo filter, the name's
- * lettering filling with a rising wave as the page really loads (fonts, then every resource)
- * while a swell runs through its letters, then a curtain that drains upward with its middle
- * lagging like a falling drop, an accent film trailing it. This is the only place the name is
- * shown large.
- *
  * The server renders it so it covers the page from the first paint. The stylesheet shows it only
  * with scripts, motion allowed, and on the session's first page (the head script marks the later
  * ones); a CSS timer hides it anyway if this component never runs.

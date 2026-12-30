@@ -1,17 +1,11 @@
-import { parse } from "node-html-parser";
-import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
+import { describe, expect, test } from "vite-plus/test";
 import { nameMark } from "../src/components/motion/lettering";
-import { startServer, type RunningServer } from "./server";
+import { useTestServer } from "./server";
 
-let server: RunningServer;
-beforeAll(async () => {
-  server = await startServer();
-});
-afterAll(() => server?.stop());
+const { page } = useTestServer();
 
 const footer = async (path: string) => {
-  const response = await fetch(new URL(path, server.origin));
-  return parse(await response.text()).querySelector("footer");
+  return (await page(path)).querySelector("footer");
 };
 
 describe.each([

@@ -3,7 +3,6 @@ import { DialogTrigger as Primitive } from "@ui-sdk/react/dialog";
 import type { ComponentProps } from "react";
 import { cn } from "../../../lib/utils";
 
-/** The button that opens the dialog. */
 export function DialogTrigger({
   className,
   ...props

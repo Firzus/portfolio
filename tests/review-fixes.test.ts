@@ -1,30 +1,31 @@
-import { declarations, stylesheets } from "./styles";
-import { parse } from "node-html-parser";
-import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
+import { declarations } from "./styles";
+import { describe, expect, test } from "vite-plus/test";
 
-import { startServer, type RunningServer } from "./server";
+import { useTestServer } from "./server";
 
-let server: RunningServer;
-beforeAll(async () => {
-  server = await startServer();
-});
-afterAll(() => server?.stop());
+const { page, stylesheets } = useTestServer();
 
 describe("the home page's sections", () => {
   test("underline accent links at rest so colour is not their only cue", async () => {
-    const html = parse(await (await fetch(new URL("/agents", server.origin))).text());
+    const html = await page("/agents");
     const link = html.querySelector("[data-slot=text-link][data-variant=accent]");
-    expect(declarations(await stylesheets(html, server.origin), link)).toContain(
-      "text-decoration-line:underline",
-    );
+    expect(declarations(await stylesheets(html), link)).toContain("text-decoration-line:underline");
   });
 
   test("start their headings on the same edge", async () => {
-    const html = parse(await (await fetch(new URL("/", server.origin))).text());
-    const intro = html.querySelector("#intents-heading")?.parentNode;
-    const css = await stylesheets(html, server.origin);
-    expect(intro).toBeTruthy();
-    expect(declarations(css, intro)).not.toMatch(/padding-(left|inline-start):/);
+    const html = await page("/");
+    const css = await stylesheets(html);
+    for (const id of ["projects-heading", "intents-heading"]) {
+      const heading = html.querySelector(`#${id}`);
+      const band = heading?.closest("[data-slot=band]");
+      expect(declarations(css, band)).toContain("padding-inline:");
+      expect(declarations(css, heading)).toContain("font-size:var(--text-head)");
+      for (let node = heading; node && node !== band; node = node.parentNode) {
+        expect(declarations(css, node)).not.toMatch(
+          /(?:padding|margin)(?:-left|-inline(?:-start)?)?:/,
+        );
+      }
+    }
   });
 });
 
@@ -33,7 +34,7 @@ describe("the other projects at the end of a project page", () => {
     ["/projets/lysandra", ["Huzounet", "Atelier"]],
     ["/en/projects/atelier", ["Lysandra", "Huzounet"]],
   ])("on %s show only a picture and a name, unlike the home cards", async (path, names) => {
-    const html = parse(await (await fetch(new URL(path, server.origin))).text());
+    const html = await page(path);
     const cards = html.querySelector("#others-heading")?.parentNode?.querySelectorAll("li") ?? [];
     expect(cards.map((card) => card.text.trim())).toEqual(names);
     cards.forEach((card) => {
@@ -48,7 +49,7 @@ describe("the AI agents note", () => {
     ["/agents", "Retour au sommaire"],
     ["/en/agents", "Back to contents"],
   ])("on %s keeps a way back to its contents while reading", async (path, label) => {
-    const html = parse(await (await fetch(new URL(path, server.origin))).text());
+    const html = await page(path);
     const back = html.querySelector("[data-toc-return]");
     expect(back?.getAttribute("href")).toBe("#toc-heading");
     expect(back?.text.trim()).toBe(label);
@@ -58,9 +59,9 @@ describe("the AI agents note", () => {
 
 describe("the GitHub calendar on a phone", () => {
   test("keeps only the last 26 weeks, so the days stay large enough to see", async () => {
-    const html = parse(await (await fetch(new URL("/", server.origin))).text());
+    const html = await page("/");
     const cells = html.querySelectorAll("[data-slot=contribution-grid] > span");
-    const css = await stylesheets(html, server.origin);
+    const css = await stylesheets(html);
     const phoneRules = Array.from(
       css.matchAll(/@media\s*\(width<40rem\)\{([^@]*?)\}\}/g),
       (match) => match[1] + "}",
@@ -86,7 +87,7 @@ describe("the site's voice", () => {
     "/en/projects/atelier",
     "/en/agents",
   ])("on %s speaks in the first person, never of Lilian as someone else", async (path) => {
-    const html = parse(await (await fetch(new URL(path, server.origin))).text());
+    const html = await page(path);
     // The full name stays where it names the site's author, as in the home page's heading.
     expect(html.querySelector("main")?.text).not.toMatch(/Lilian(?! PRIEU)/);
   });
@@ -96,7 +97,7 @@ describe("the name of the agents section", () => {
   test.each(["/", "/agents", "/en/", "/en/agents"])(
     "on %s is just « Agents », with no « IA » or « AI »",
     async (path) => {
-      const html = parse(await (await fetch(new URL(path, server.origin))).text());
+      const html = await page(path);
       const text = [html.querySelector("title"), html.querySelector("body")]
         .map((node) => node?.text ?? "")
         .join(" ");
@@ -107,9 +108,8 @@ describe("the name of the agents section", () => {
 
 describe("every button", () => {
   test("shows the pointing hand, as links do, unless it is disabled", async () => {
-    const html = parse(await (await fetch(new URL("/", server.origin))).text());
-    const href = html.querySelector("link[rel=stylesheet]")?.getAttribute("href") ?? "";
-    const css = await (await fetch(new URL(href, server.origin))).text();
+    const html = await page("/");
+    const css = await stylesheets(html);
     expect(css).toMatch(/button:not\(:disabled\)[^{]*\{\s*cursor:\s*pointer/);
   });
 });

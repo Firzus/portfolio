@@ -1,5 +1,5 @@
 // Setup runs before dependencies are installed, so use only Node built-ins.
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { dirname } from "node:path";
 
 const worktree = dirname(import.meta.dirname);
@@ -11,15 +11,11 @@ function run(command: string, args: readonly string[]): number {
   return result.status ?? 1;
 }
 
-function output(args: readonly string[]): string {
-  return spawnSync("git", args, { cwd: worktree, encoding: "utf8" }).stdout.trim();
-}
-
 // A new worktree may start from a local branch that lags behind origin.
 // Being offline should not block work, so a failed fetch only skips the update.
 if (run("git", ["fetch", "--prune", "--quiet", "origin"]) !== 0) {
   console.warn("Fetch failed: the worktree keeps its base commit.");
-} else if (output(["status", "--porcelain"]) !== "") {
+} else if (execFileSync("git", ["status", "--porcelain"], { cwd: worktree }).length > 0) {
   // An agent may already have written files; leave its checkout alone.
   console.warn(`Local changes found: the worktree is not updated to ${defaultBranch}.`);
 } else if (run("git", ["merge-base", "--is-ancestor", "HEAD", defaultBranch]) === 0) {

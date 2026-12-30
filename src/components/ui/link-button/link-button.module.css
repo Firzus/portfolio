@@ -7,6 +7,10 @@
     border-radius: var(--radius-lg);
     font-weight: var(--font-weight-medium);
     white-space: nowrap;
+    height: calc(var(--spacing) * 11);
+    padding-inline: calc(var(--spacing) * 5);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-timing-function: var(--default-transition-timing-function);
@@ -37,18 +41,6 @@
         border-color: color-mix(in oklab, var(--color-ink) 30%, transparent);
       }
     }
-  }
-  .md {
-    height: calc(var(--spacing) * 11);
-    padding-inline: calc(var(--spacing) * 5);
-    font-size: var(--text-small);
-    line-height: var(--text-small--line-height);
-  }
-  .sm {
-    height: calc(var(--spacing) * 9);
-    padding-inline: calc(var(--spacing) * 3.5);
-    font-size: var(--text-caption);
-    line-height: var(--text-caption--line-height);
   }
   .shader {
     z-index: -10;

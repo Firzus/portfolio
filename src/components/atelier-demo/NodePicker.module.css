@@ -89,12 +89,7 @@
   max-height: calc(var(--spacing) * 64);
   overflow-y: auto;
 }
-.folder {
-  width: calc(var(--spacing) * 3.5);
-  height: calc(var(--spacing) * 3.5);
-  color: var(--color-editor-muted);
-}
-.arrow {
+.folderIcon {
   width: calc(var(--spacing) * 3.5);
   height: calc(var(--spacing) * 3.5);
   color: var(--color-editor-muted);

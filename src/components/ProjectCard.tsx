@@ -12,7 +12,6 @@ interface ProjectCardProps extends React.ComponentProps<"li"> {
   picture?: Picture;
 }
 
-/** A project in a list of cards: picture, name, summary, facts and the link to its page. */
 export function ProjectCard({ project, picture, className, ...props }: ProjectCardProps) {
   return (
     <li data-project-card data-reveal className={cn(styles.card, className)} {...props}>

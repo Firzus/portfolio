@@ -2,7 +2,7 @@ import styles from "./MainNav.module.css";
 import { ArrowRight } from "./ui/icons";
 import type * as React from "react";
 import { useEffect, useRef, useState } from "react";
-import { gutter } from "../lib/layout";
+import layout from "../lib/layout.module.css";
 import { cn } from "../lib/utils";
 import { m } from "../paraglide/messages.js";
 import { useLiquidPill } from "./motion/fluid";
@@ -94,7 +94,7 @@ export function MainNav({ current: page, tools }: MainNavProps) {
             {/* Framed like the page's column, so its content keeps the page's edges. */}
             <DialogPopup className={styles.sheet}>
               {/* The same bar as the header, so the close button lands where the trigger was. */}
-              <div className={cn(gutter, styles.top)}>
+              <div className={cn(layout.gutter, styles.top)}>
                 <DialogTitle className={styles.title}>{m.nav_menu()}</DialogTitle>
                 <DialogClose>
                   <span data-slot="menu-label">{m.nav_close()}</span>
@@ -112,7 +112,7 @@ export function MainNav({ current: page, tools }: MainNavProps) {
                         data-slot="nav-sheet-link"
                         aria-current={link.item === current ? "page" : undefined}
                         onClick={() => setOpen(false)}
-                        className={cn(gutter, styles.sheetLink)}
+                        className={cn(layout.gutter, styles.sheetLink)}
                       >
                         {link.label}
                         <ArrowRight aria-hidden="true" className={styles.arrow} />
@@ -122,7 +122,7 @@ export function MainNav({ current: page, tools }: MainNavProps) {
                 </ul>
               </nav>
               {tools && (
-                <div data-slot="nav-sheet-tools" className={cn(gutter, styles.tools)}>
+                <div data-slot="nav-sheet-tools" className={cn(layout.gutter, styles.tools)}>
                   {/* The switcher's own label names it for assistive technology. */}
                   <span aria-hidden="true" className={styles.contact}>
                     {m.language_switcher_label()}

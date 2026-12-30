@@ -4,7 +4,6 @@ import type { ComponentProps } from "react";
 import { Check } from "../icons";
 import { cn } from "../../../lib/utils";
 
-/** One choice of the list, marked when it is the chosen one. */
 export function SelectItem({
   className,
   children,

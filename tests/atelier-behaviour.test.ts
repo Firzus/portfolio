@@ -171,6 +171,8 @@ describe("the node picker's catalog", () => {
     for (const path of [
       "Flow/Check Conditions",
       "GameObject/Set Active",
+      "GameObject/Toggle Active",
+      "GameObject/Destroy",
       "Time/Wait",
       "Debug/Log",
     ]) {

@@ -1,12 +1,12 @@
 import styles from "./ShaderLayer.module.css";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { loaderDone, prefersReducedMotion } from "../../../lib/motion";
+import { loaderDone } from "../../../lib/motion";
 import { cn } from "../../../lib/utils";
 import type { Scene } from "./scenes";
 
 // The shader is decoration: a module that fails to load (a redeploy while the tab stays open, a
 // network error) leaves the static fill rather than taking the page down with it.
-const ShaderScene = lazy(() => import("./scenes").catch(() => ({ default: () => null })));
+const ShaderScene = lazy(() => import("./scenes").catch(() => ({ default: () => <></> })));
 
 interface ShaderLayerProps {
   scene: Scene;
@@ -25,11 +25,20 @@ export function ShaderLayer({ scene, hover = false, className }: ShaderLayerProp
   const [live, setLive] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      setLive(!reduced.matches);
+      if (reduced.matches) setReady(false);
+    };
     let active = true;
-    void loaderDone.then(() => active && setLive(true));
+    void loaderDone.then(() => {
+      if (!active) return;
+      sync();
+      reduced.addEventListener("change", sync);
+    });
     return () => {
       active = false;
+      reduced.removeEventListener("change", sync);
     };
   }, []);
 

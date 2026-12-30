@@ -1,30 +1,15 @@
-import { stylesheets } from "./styles";
-import { parse, type HTMLElement } from "node-html-parser";
-import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
+import { describe, expect, test } from "vite-plus/test";
 import { currentNavItem } from "../src/components/navigation";
-import { startServer, type RunningServer } from "./server";
+import { useTestServer } from "./server";
 
-let server: RunningServer;
-
-beforeAll(async () => {
-  server = await startServer();
-});
-
-afterAll(() => server?.stop());
-
-async function fetchText(path: string): Promise<string> {
-  const response = await fetch(new URL(path, server.origin));
-  expect(response.status).toBe(200);
-  return response.text();
-}
-
-async function page(path: string): Promise<HTMLElement> {
-  return parse(await fetchText(path));
-}
+const { page, stylesheets } = useTestServer();
 
 async function stylesheet(): Promise<string> {
-  return stylesheets(await page("/"), server.origin);
+  return stylesheets(await page("/"));
 }
+
+const motionAllowed =
+  /@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g;
 
 const navigation = [
   { path: "/", label: "Navigation principale", current: "Accueil" },
@@ -92,7 +77,12 @@ describe("the home page rendered by the server", () => {
 
   test("puts the button shader under the primary actions only", async () => {
     const html = await page("/");
-    for (const button of html.querySelectorAll("[data-slot=link-button]")) {
+    const buttons = html.querySelectorAll("[data-slot=link-button]");
+    expect(buttons.map((button) => button.getAttribute("data-variant"))).toEqual([
+      "solid",
+      "outline",
+    ]);
+    for (const button of buttons) {
       const solid = button.getAttribute("data-variant") === "solid";
       expect(button.querySelector("[data-scene=button]") !== null).toBe(solid);
     }
@@ -126,10 +116,7 @@ describe("the full-screen phone menu", () => {
 
   test("animates only when the reader allows motion", async () => {
     const css = await stylesheet();
-    const outside = css.replace(
-      /@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,
-      "",
-    );
+    const outside = css.replace(motionAllowed, "");
     expect(css).toMatch(/\[data-slot=["']?dialog-content["']?\][^{]*\{[^}]*transition/);
     expect(outside).not.toMatch(/\[data-slot=["']?dialog-content["']?\][^{]*\{[^}]*transition/);
     expect(outside).not.toMatch(/\[data-slot=["']?nav-sheet-link["']?\][^{]*\{[^}]*transition/);
@@ -151,10 +138,7 @@ describe("the phone menu's button", () => {
 
   test("moves its lines only when the reader allows motion", async () => {
     const css = await stylesheet();
-    const outside = css.replace(
-      /@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,
-      "",
-    );
+    const outside = css.replace(motionAllowed, "");
     expect(css).toMatch(/\[data-slot=["']?menu-icon["']?\][^{]*\{[^}]*transition/);
     expect(outside).not.toMatch(/\[data-slot=["']?menu-icon["']?\][^{]*\{[^}]*transition/);
   });

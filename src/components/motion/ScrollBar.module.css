@@ -6,7 +6,8 @@
   z-index: 90;
   width: calc(var(--spacing) * 4);
   &[data-state="hidden"] {
-    display: none;
+    /* Keep the track measurable when the page becomes scrollable again. */
+    visibility: hidden;
   }
 }
 .thumb {

@@ -1,6 +1,6 @@
 import styles from "./ErrorScreen.module.css";
 import type * as React from "react";
-import { gutter } from "../lib/layout";
+import layout from "../lib/layout.module.css";
 import { cn } from "../lib/utils";
 import { ShaderLayer } from "./motion/shaders/ShaderLayer";
 
@@ -21,16 +21,16 @@ interface ErrorScreenProps {
  */
 export function ErrorScreen({ kind, code, title, text, actions }: ErrorScreenProps) {
   return (
-    <main data-error-screen={kind} className={cn(gutter, styles.screen)}>
+    <main data-error-screen={kind} className={cn(layout.gutter, styles.screen)}>
       <div className={styles.content}>
-        <h1 className={styles.title}>{title}</h1>
+        <h1 className={layout.pageTitle}>{title}</h1>
         <p className={styles.message}>{text}</p>
-        <div className={styles.actions}>{actions}</div>
+        <div className={layout.actionGroup}>{actions}</div>
       </div>
       <div className={styles.art}>
         <div aria-hidden="true" data-drop className={styles.drop}>
           <ShaderLayer scene="hero" className={styles.shader} />
-          <span data-error-code className={styles.status}>
+          <span data-error-code className={cn(layout.pageTitle, styles.status)}>
             {code}
           </span>
         </div>

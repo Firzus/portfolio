@@ -47,6 +47,7 @@ const home = getRouteApi("/");
 export function GithubActivity() {
   const activity = home.useLoaderData();
   const locale = getLocale();
+  const lastDate = activity.days.at(-1)!.date;
   const columns = weeks(activity);
   const months = monthStarts(columns, locale);
   // A phone shows the last half-year only: the whole year would shrink each day to a few pixels.
@@ -94,7 +95,12 @@ export function GithubActivity() {
       </div>
       <p className={styles.summary}>
         <span className={styles.total}>{activity.total.toLocaleString(locale)}</span>
-        <span className={styles.caption}>{m.home_github_total()}</span>
+        <span className={styles.caption}>
+          {m.home_github_total()}{" "}
+          <time dateTime={lastDate} suppressHydrationWarning>
+            {new Date(lastDate).toLocaleDateString(locale, { timeZone: "UTC", dateStyle: "long" })}
+          </time>
+        </span>
       </p>
     </div>
   );

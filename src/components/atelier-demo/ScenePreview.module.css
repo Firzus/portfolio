@@ -1,7 +1,9 @@
 .scene {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
-  gap: calc(var(--spacing) * 3);
+  gap: var(--spacing) calc(var(--spacing) * 3);
+  overflow-wrap: anywhere;
   border-top-width: 1px;
   border-color: var(--color-editor-line);
   background-color: var(--color-editor-recess);
@@ -15,7 +17,6 @@
   display: grid;
   width: calc(var(--spacing) * 9);
   height: calc(var(--spacing) * 9);
-  flex-shrink: 0;
   place-items: center;
   border-radius: var(--radius-sm);
   border-width: 1px;
@@ -25,40 +26,23 @@
     border-style: dashed;
   }
 }
-.active {
-  width: calc(var(--spacing) * 5);
-  height: calc(var(--spacing) * 5);
-  color: var(--color-accent);
-}
+.active,
 .inactive {
   width: calc(var(--spacing) * 5);
   height: calc(var(--spacing) * 5);
+}
+.active {
+  color: var(--color-accent);
+}
+.inactive {
   color: color-mix(in oklab, var(--color-editor-muted) 40%, transparent);
 }
-.details {
-  min-width: 0;
-  flex: 1;
-}
-.name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.console {
+  grid-column: 1 / -1;
   color: var(--color-editor-muted);
-}
-.accessible {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border-width: 0;
 }
 .control {
   height: calc(var(--spacing) * 7);
-  flex-shrink: 0;
   border-radius: var(--radius-sm);
   background-color: var(--color-editor-control);
   padding-inline: calc(var(--spacing) * 2.5);
@@ -73,7 +57,6 @@
   display: grid;
   width: calc(var(--spacing) * 7);
   height: calc(var(--spacing) * 7);
-  flex-shrink: 0;
   place-items: center;
   border-radius: var(--radius-sm);
   &:hover {

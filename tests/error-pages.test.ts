@@ -1,7 +1,6 @@
-import { parse } from "node-html-parser";
-import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
+import { describe, expect, test } from "vite-plus/test";
 import { errorKind } from "../src/components/errorKind";
-import { startServer, type RunningServer } from "./server";
+import { useTestServer } from "./server";
 
 describe("the kind of a page error", () => {
   test("is offline when the browser has no connection, whatever failed", () => {
@@ -23,18 +22,13 @@ describe("the kind of a page error", () => {
 });
 
 describe("the page that does not exist", () => {
-  let server: RunningServer;
-  beforeAll(async () => {
-    server = await startServer();
-  });
-  afterAll(() => server?.stop());
+  const { page } = useTestServer();
 
   test.each([
     ["/page-inconnue", "Retour à l'accueil", "Voir les projets"],
     ["/en/unknown-page", "Back to the home page", "See the projects"],
   ])("%s shows the error screen with its code and two ways back", async (path, home, projects) => {
-    const response = await fetch(new URL(path, server.origin));
-    const html = parse(await response.text());
+    const html = await page(path, 404);
     const screen = html.querySelector("main[data-error-screen=not-found]");
     expect(screen?.querySelector("[data-error-code]")?.text.trim()).toBe("404");
     const actions = screen?.querySelectorAll("a").map((a) => a.text.trim());

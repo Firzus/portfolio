@@ -47,16 +47,26 @@ export function readCalendar(answer: CalendarAnswer): Contributions {
   }
   const calendar = answer.data?.user?.contributionsCollection?.contributionCalendar;
   if (!calendar) throw new Error("GitHub's answer has no contribution calendar.");
+  const total = calendar.totalContributions;
+  if (!Number.isSafeInteger(total) || total < 0) throw new Error("Invalid contribution total.");
   const days = calendar.weeks
     .flatMap((week) => week.contributionDays)
     .map((day) => {
       const level = levels[day.contributionLevel];
-      if (level === undefined) throw new Error(`Unknown level ${day.contributionLevel}.`);
+      if (typeof level !== "number") throw new Error(`Unknown level ${day.contributionLevel}.`);
       return { date: day.date, level };
     })
     .sort((a, b) => a.date.localeCompare(b.date));
-  if (days.length === 0) throw new Error("GitHub's calendar has no days.");
-  return { total: calendar.totalContributions, days };
+  // The default query covers a year and may include extra days at the week boundaries.
+  if (days.length < 365) throw new Error("Incomplete contribution year.");
+  const expected = new Date(days[0]!.date);
+  for (const { date } of days) {
+    if (expected.toISOString().slice(0, 10) !== date) {
+      throw new Error(`Invalid or discontinuous contribution date: ${date}.`);
+    }
+    expected.setUTCDate(expected.getUTCDate() + 1);
+  }
+  return { total, days };
 }
 
 /** Asks GitHub's GraphQL API, which refuses anonymous queries, for a user's last year. */

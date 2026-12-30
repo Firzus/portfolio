@@ -4,7 +4,6 @@ import type { ComponentProps } from "react";
 import { NavArrowDown } from "../icons";
 import { cn } from "../../../lib/utils";
 
-/** The button that shows the chosen value and opens the list. */
 export function SelectTrigger({
   className,
   ...props

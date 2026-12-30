@@ -1,25 +1,8 @@
-import { parse, type HTMLElement } from "node-html-parser";
-import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
-import { startServer, type RunningServer } from "./server";
+import { describe, expect, test } from "vite-plus/test";
+import { alternates, useTestServer } from "./server";
 
 const site = "https://portfolio.lprieu.dev";
-let server: RunningServer;
-
-beforeAll(async () => {
-  server = await startServer();
-});
-
-afterAll(() => server?.stop());
-
-function get(path: string): Promise<Response> {
-  return fetch(new URL(path, server.origin), { redirect: "manual" });
-}
-
-async function page(path: string): Promise<HTMLElement> {
-  const response = await get(path);
-  expect(response.status).toBe(200);
-  return parse(await response.text());
-}
+const { get, page, expectPicture } = useTestServer();
 
 const languages = [
   {
@@ -81,12 +64,7 @@ describe.each(languages)(
       expect(switcher?.getAttribute("href")).toBe(other.path);
       expect(switcher?.getAttribute("hreflang")).toBe(other.locale);
       expect(switcher?.text.trim()).toBe(other.label);
-      const alternates = Object.fromEntries(
-        html
-          .querySelectorAll('link[rel="alternate"]')
-          .map((alternate) => [alternate.getAttribute("hreflang"), alternate.getAttribute("href")]),
-      );
-      expect(alternates).toEqual({
+      expect(alternates(html)).toEqual({
         fr: `${site}/agents`,
         en: `${site}/en/agents`,
         "x-default": `${site}/agents`,
@@ -144,12 +122,9 @@ describe.each(languages)(
       const figures = html.querySelectorAll("main figure").filter((f) => f.querySelector("img"));
       expect(figures.length).toBeGreaterThanOrEqual(4);
       for (const figure of figures) {
-        const picture = figure.querySelector("img");
-        expect(picture?.getAttribute("alt")).toMatch(/\S/);
-        expect(picture?.getAttribute("width")).toBeTruthy();
-        expect(picture?.getAttribute("height")).toBeTruthy();
-        const file = await get(picture?.getAttribute("src") ?? "");
-        expect(file.status).toBe(200);
+        const picture = figure.querySelector("img")!;
+        expect(picture.getAttribute("alt")).toMatch(/\S/);
+        await expectPicture(picture);
         const credit = figure.querySelector("figcaption a")?.getAttribute("href") ?? "";
         if (credit.startsWith("/")) {
           expect(credit.startsWith(projectPrefix)).toBe(true);

@@ -1,23 +1,10 @@
-import { declarations, stylesheets } from "./styles";
+import { declarations } from "./styles";
 import { nameMark } from "../src/components/motion/lettering";
-import { parse, type HTMLElement } from "node-html-parser";
-import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
-import { startServer, type RunningServer } from "./server";
+import { describe, expect, test } from "vite-plus/test";
+import { alternates, useTestServer } from "./server";
 
 const site = "https://portfolio.lprieu.dev";
-let server: RunningServer;
-
-beforeAll(async () => {
-  server = await startServer();
-});
-
-afterAll(() => server?.stop());
-
-async function page(path: string): Promise<HTMLElement> {
-  const response = await fetch(new URL(path, server.origin), { redirect: "manual" });
-  expect(response.status).toBe(200);
-  return parse(await response.text());
-}
+const { get, page, stylesheets, expectPicture } = useTestServer();
 
 const pages = [
   {
@@ -62,12 +49,7 @@ describe.each(pages)("$path rendered by the server", ({ path, lang, texts, switc
 
   test("declares every language version with hreflang", async () => {
     const html = await page(path);
-    const alternates = Object.fromEntries(
-      html
-        .querySelectorAll('link[rel="alternate"]')
-        .map((link) => [link.getAttribute("hreflang"), link.getAttribute("href")]),
-    );
-    expect(alternates).toEqual({
+    expect(alternates(html)).toEqual({
       fr: `${site}/`,
       en: `${site}/en/`,
       "x-default": `${site}/`,
@@ -95,10 +77,9 @@ describe.each(pages)("$path rendered by the server", ({ path, lang, texts, switc
     expect(html.querySelectorAll("footer [data-contact] svg")).toHaveLength(3);
   });
 
-  test("frames the page with a header naming Lilian PRIEU and linking home", async () => {
+  test("links home from the header", async () => {
     const html = await page(path);
     const home = html.querySelector("header [data-home]");
-    expect(home?.text).toContain("Lilian PRIEU");
     expect(home?.getAttribute("href")).toBe(path);
   });
 
@@ -114,7 +95,7 @@ describe.each(pages)("$path rendered by the server", ({ path, lang, texts, switc
 
   test("keeps the header at the top of the screen, and anchors clear of it", async () => {
     const html = await page(path);
-    const css = await stylesheets(html, server.origin);
+    const css = await stylesheets(html);
     const header = declarations(css, html.querySelector("header"));
     expect(header).toContain("position:sticky");
     expect(header).toContain("top:0");
@@ -130,47 +111,39 @@ describe.each(pages)("$path rendered by the server", ({ path, lang, texts, switc
     expect(preload?.getAttribute("href")).toBe("/fonts/rubik.woff2");
     // Without it the browser discards the preload and downloads the font a second time.
     expect(preload?.getAttribute("crossorigin")).toBe("anonymous");
-    const font = await fetch(new URL("/fonts/rubik.woff2", server.origin));
+    const font = await get("/fonts/rubik.woff2");
     expect(font.status).toBe(200);
     expect(font.headers.get("content-type")).toContain("font/woff2");
   });
 
   test("loads a stylesheet declaring the Encre palette and Rubik", async () => {
     const html = await page(path);
-    const href = html.querySelector('link[rel="stylesheet"]')?.getAttribute("href");
-    expect(href).toBeTruthy();
-    const css = await (await fetch(new URL(href ?? "", server.origin))).text();
+    const css = await stylesheets(html);
     expect(css).toMatch(/@font-face\s*\{[^}]*font-family:\s*"?Rubik"?/);
     expect(css).toMatch(/--color-ground:\s*#0c0b14/);
     expect(css).toMatch(/--color-accent:\s*#9d8cff/);
   });
 });
 
-async function missingPage(path: string): Promise<HTMLElement> {
-  const response = await fetch(new URL(path, server.origin), { redirect: "manual" });
-  expect(response.status).toBe(404);
-  return parse(await response.text());
-}
-
 describe.each([
   { path: "/page-inconnue", lang: "fr", title: "Page introuvable", home: "/" },
   { path: "/en/unknown-page", lang: "en", title: "Page not found", home: "/en/" },
 ])("$path, a page that does not exist", ({ path, lang, title, home }) => {
   test("answers 404 with a localized message and a link home", async () => {
-    const html = await missingPage(path);
+    const html = await page(path, 404);
     expect(html.querySelector("html")?.getAttribute("lang")).toBe(lang);
     expect(html.querySelector("h1")?.text).toBe(title);
     expect(html.querySelector("main a")?.getAttribute("href")).toBe(home);
   });
 
   test("offers no other language version", async () => {
-    const html = await missingPage(path);
+    const html = await page(path, 404);
     expect(html.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
     expect(html.querySelectorAll("[data-language-switch]")).toHaveLength(0);
   });
 
   test("keeps the common frame", async () => {
-    const html = await missingPage(path);
+    const html = await page(path, 404);
     expect(html.querySelector("header [data-home]")?.getAttribute("href")).toBe(home);
     expect(html.querySelectorAll("footer [data-contact]")).toHaveLength(3);
   });
@@ -220,7 +193,6 @@ describe.each(homes)(
       expect(headings).toHaveLength(1);
       const heading = headings[0];
       expect(heading?.querySelector("[data-accessible-name]")?.text).toContain("Lilian PRIEU");
-      expect(heading?.text).toContain("Lilian PRIEU");
       heading?.querySelector("[data-accessible-name]")?.remove();
       expect(heading?.text.trim()).toBe(jobTitle);
     });
@@ -249,25 +221,15 @@ describe.each(homes)(
           /^\/images\/projects\/(lysandra|huzounet|atelier)\/[\w-]+\.(webp|avif)$/,
         );
         expect(picture.getAttribute("alt")).toBeDefined();
-        expect(picture.getAttribute("width")).toBeTruthy();
-        expect(picture.getAttribute("height")).toBeTruthy();
+        await expectPicture(picture);
       }
       const described = html.querySelectorAll("#projects img");
       expect(described).toHaveLength(3);
-      expect(described.every((picture) => /\S/.test(picture.getAttribute("alt") ?? ""))).toBe(true);
       expect(described[0]?.getAttribute("alt")).toContain(lysandraAlt);
       expect(described[1]?.getAttribute("src")).toMatch(/^\/images\/projects\/huzounet\//);
       expect(described[1]?.getAttribute("alt")).toContain(huzounetAlt);
       expect(described[2]?.getAttribute("src")).toMatch(/^\/images\/projects\/atelier\//);
       expect(described[2]?.getAttribute("alt")).toContain(atelierAlt);
-      for (const picture of pictures) {
-        const src = picture.getAttribute("src") ?? "";
-        const file = await fetch(new URL(src, server.origin));
-        expect(file.status).toBe(200);
-        expect(file.headers.get("content-type")).toContain(
-          src.endsWith(".avif") ? "image/avif" : "image/webp",
-        );
-      }
     });
 
     test("names each hero picture link after its project alone", async () => {
@@ -286,7 +248,6 @@ describe.each(homes)(
       const section = html
         .querySelectorAll("main section")
         .find((candidate) => candidate.querySelector("h2")?.text.trim() === pathsHeading);
-      expect(section).toBeDefined();
       const hrefs = section?.querySelectorAll("a").map((link) => link.getAttribute("href"));
       expect(hrefs).toEqual(
         expect.arrayContaining([
@@ -374,7 +335,7 @@ describe.each(everyKindOfPage)("links to other sites on $path", ({ path }) => {
     for (const a of external) {
       expect(a.getAttribute("target"), a.getAttribute("href")).toBe("_blank");
       expect(a.getAttribute("rel")?.split(" ")).toEqual(expect.arrayContaining(["noopener"]));
-      expect(a.querySelector("[data-slot=new-tab-note]")?.text.trim()).toBe(
+      expect(a.getAttribute("aria-label") ?? a.text).toContain(
         path.startsWith("/en/") ? "(opens in a new tab)" : "(s'ouvre dans un nouvel onglet)",
       );
     }
@@ -388,6 +349,7 @@ describe.each(everyKindOfPage)("links to other sites on $path", ({ path }) => {
         (a) =>
           !/^https?:/.test(a.getAttribute("href")!) || a.getAttribute("href")!.startsWith(site),
       );
+    expect(local.length).toBeGreaterThan(0);
     for (const a of local) expect(a.getAttribute("target"), a.getAttribute("href")).toBeUndefined();
   });
 });

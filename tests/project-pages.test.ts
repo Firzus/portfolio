@@ -1,27 +1,9 @@
-import { declarations, stylesheets } from "./styles";
-import { parse, type HTMLElement } from "node-html-parser";
-import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
-import { startServer, type RunningServer } from "./server";
+import { declarations } from "./styles";
+import { describe, expect, test } from "vite-plus/test";
+import { alternates, useTestServer } from "./server";
 
 const site = "https://portfolio.lprieu.dev";
-let server: RunningServer;
-
-beforeAll(async () => {
-  server = await startServer();
-});
-
-afterAll(() => server?.stop());
-
-function get(path: string): Promise<Response> {
-  return fetch(new URL(path, server.origin), { redirect: "manual" });
-}
-
-async function page(path: string): Promise<HTMLElement> {
-  const response = await get(path);
-  expect(response.status).toBe(200);
-  // By default the parser keeps a <pre> as raw text; the code sample inside it is checked as markup.
-  return parse(await response.text(), { blockTextElements: { script: true, style: true } });
-}
+const { get, page, stylesheets, expectPicture } = useTestServer();
 
 const french = {
   lang: "fr",
@@ -41,7 +23,7 @@ const english = {
 const projects = [
   { slug: "lysandra", name: "Lysandra", link: "https://lysandra.faill.studio" },
   { slug: "huzounet", name: "Huzounet", link: "https://huzounet.fr" },
-  { slug: "atelier", name: "Atelier", link: "https://github.com/Firzus/atelier" },
+  { slug: "atelier", name: "Atelier", link: null },
 ];
 
 const cases = projects.flatMap((project) =>
@@ -74,22 +56,19 @@ describe.each(cases)(
       expect(switcher?.getAttribute("href")).toBe(`${other.prefix}${slug}`);
       expect(switcher?.getAttribute("hreflang")).toBe(other.locale);
       expect(switcher?.text.trim()).toBe(other.label);
-      const alternates = Object.fromEntries(
-        html
-          .querySelectorAll('link[rel="alternate"]')
-          .map((alternate) => [alternate.getAttribute("hreflang"), alternate.getAttribute("href")]),
-      );
-      expect(alternates).toEqual({
+      expect(alternates(html)).toEqual({
         fr: `${site}/projets/${slug}`,
         en: `${site}/en/projects/${slug}`,
         "x-default": `${site}/projets/${slug}`,
       });
     });
 
-    test("links to the project outside the site", async () => {
+    test("offers only available project links", async () => {
       const html = await page(path);
-      const hrefs = html.querySelectorAll("main a").map((anchor) => anchor.getAttribute("href"));
-      expect(hrefs).toContain(link);
+      const hrefs = html
+        .querySelectorAll("main [aria-labelledby=links-heading] a")
+        .map((anchor) => anchor.getAttribute("href"));
+      expect(hrefs).toEqual([...(link ? [link] : []), "mailto:lprieu.infos@gmail.com"]);
     });
 
     test("shows described pictures served by the site", async () => {
@@ -101,10 +80,7 @@ describe.each(cases)(
         if (!picture.closest("[data-atelier-stage]")) {
           expect(picture.getAttribute("alt")).toMatch(/\S/);
         }
-        expect(picture.getAttribute("width")).toBeTruthy();
-        expect(picture.getAttribute("height")).toBeTruthy();
-        const file = await get(picture.getAttribute("src") ?? "");
-        expect(file.status).toBe(200);
+        await expectPicture(picture);
       }
     });
 
@@ -161,7 +137,8 @@ test("describes Lysandra on the home page as on its own page", async () => {
 test("gives Huzounet's build count once, as the exact figure", async () => {
   for (const path of ["/projets/huzounet", "/en/projects/huzounet"]) {
     const html = await page(path);
-    expect(html.querySelector("main")?.text).not.toMatch(/\b1[\s, ]?900\b/);
+    const values = html.querySelector("main")?.text.match(/(?<!\d)1[\s,]?90[01](?!\d)/g);
+    expect(values).toEqual([path.startsWith("/en/") ? "1,901" : "1 901"]);
   }
 });
 
@@ -178,7 +155,6 @@ describe.each([
     expect(lyra?.getAttribute("alt")).toContain(alt);
     expect(stage?.querySelector("[data-scene]")).toBeNull();
     expect(hero?.querySelectorAll("img")).toHaveLength(1);
-    expect(hero?.querySelector("[data-slot='provisional-mark']")).toBeNull();
   });
 
   test("keeps the game's artwork among the pictures", async () => {
@@ -288,9 +264,7 @@ describe.each([
   { path: "/projects/atelier", lang: "fr", title: "Page introuvable" },
 ])("$path, not a project page", ({ path, lang, title }) => {
   test("answers 404 with the localized missing page", async () => {
-    const response = await get(path);
-    expect(response.status).toBe(404);
-    const html = parse(await response.text());
+    const html = await page(path, 404);
     expect(html.querySelector("html")?.getAttribute("lang")).toBe(lang);
     expect(html.querySelector("h1")?.text).toBe(title);
     expect(html.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
@@ -298,19 +272,24 @@ describe.each([
 });
 
 describe.each([
-  { path: "/projets/atelier", press: "Appuyer sur E", reset: "Réinitialiser" },
-  { path: "/en/projects/atelier", press: "Press E", reset: "Reset" },
-])("$path, Atelier's interactive Inspector", ({ path, press, reset }) => {
+  {
+    path: "/projets/atelier",
+    press: "Appuyer sur E",
+    reset: "Réinitialiser",
+    empty: "Rien pour l'instant.",
+  },
+  { path: "/en/projects/atelier", press: "Press E", reset: "Reset", empty: "Nothing yet." },
+])("$path, Atelier's interactive Inspector", ({ path, press, reset, empty }) => {
   test("is rendered by the server in its starting state, in Atelier's own English", async () => {
     const html = await page(path);
     const demo = html.querySelector("main [data-atelier-demo]");
-    expect(demo).not.toBeNull();
     const inspector = demo?.querySelector("[data-atelier-inspector]");
     expect(inspector?.getAttribute("lang")).toBe("en");
     const titles = inspector
       ?.querySelectorAll("[data-node-title]")
       .map((title) => title.text.trim());
     expect(titles).toEqual(["On Input Button", "Check Conditions", "Is Active", "Set Active"]);
+    expect(demo?.querySelector('[role="log"][aria-label="Console"]')?.text.trim()).toBe(empty);
   });
 
   test("offers the controls to try it, named in the page's language", async () => {
@@ -357,7 +336,7 @@ describe.each(["/projets/atelier", "/en/projects/atelier"])("%s, Atelier's brand
     const demo = html.querySelector("main [data-atelier-demo]");
     const first = demo?.querySelector(":scope > *");
     expect(first?.querySelector("[data-atelier-inspector]")).toBeTruthy();
-    const css = await stylesheets(html, server.origin);
+    const css = await stylesheets(html);
     expect(declarations(css, demo?.querySelector("[data-demo-hint]"))).toContain(
       "font-size:var(--text-caption)",
     );

@@ -1,6 +1,6 @@
 import styles from "./ScrollBar.module.css";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { hasFinePointer, prefersReducedMotion } from "../../lib/motion";
+import { hasFinePointer } from "../../lib/motion";
 import { thumbLayout } from "./scrollbarLayout";
 
 /**
@@ -31,7 +31,7 @@ export function ScrollBar() {
     const bar = track.current;
     const drop = thumb.current;
     if (!active || !bar || !drop) return;
-    const still = prefersReducedMotion();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let settle = 0;
     let lastY = window.scrollY;
     let lastT = performance.now();
@@ -65,12 +65,16 @@ export function ScrollBar() {
       }, 1200);
     };
 
+    const resetStretch = () => {
+      delete drop.dataset.stretching;
+      drop.style.removeProperty("scale");
+    };
     const onScroll = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         layout();
         wake();
-        if (still) return;
+        if (reduced.matches) return;
         const now = performance.now();
         const speed = (window.scrollY - lastY) / Math.max(1, now - lastT);
         lastY = window.scrollY;
@@ -81,16 +85,14 @@ export function ScrollBar() {
         drop.dataset.stretching = "";
         drop.style.scale = 1 - amount * 0.2 + " " + (1 + amount);
         window.clearTimeout(settle);
-        settle = window.setTimeout(() => {
-          delete drop.dataset.stretching;
-          drop.style.removeProperty("scale");
-        }, 120);
+        settle = window.setTimeout(resetStretch, 120);
       });
     };
 
     layout();
     const resize = new ResizeObserver(layout);
     resize.observe(document.body);
+    reduced.addEventListener("change", resetStretch);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", layout);
     // The idle timer leaves the drop lit while it is held or hovered, so it restarts on release.
@@ -101,6 +103,7 @@ export function ScrollBar() {
       window.clearTimeout(idle);
       window.clearTimeout(settle);
       resize.disconnect();
+      reduced.removeEventListener("change", resetStretch);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", layout);
       bar.removeEventListener("pointerup", wake);
@@ -138,7 +141,7 @@ export function ScrollBar() {
   const jump = (e: ReactPointerEvent<HTMLDivElement>) => {
     const bar = track.current;
     const drop = thumb.current;
-    if (!bar || !drop || e.target === drop) return;
+    if (!bar || !drop || e.target === drop || e.button !== 0) return;
     const r = bar.getBoundingClientRect();
     const span = document.documentElement.scrollHeight - window.innerHeight;
     const at = (e.clientY - r.top - drop.offsetHeight / 2) / (r.height - drop.offsetHeight);

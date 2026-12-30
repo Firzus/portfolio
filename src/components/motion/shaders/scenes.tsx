@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FilmGrain, FlowingGradient, Liquify, Shader } from "shaders/react";
 
 /*
  * The GPU scenes. This module touches the GPU, so it is only ever loaded in the browser, through
- * ShaderLayer. Its colours are the theme tokens of global.css, read once per scene since they
+ * ShaderLayer. Its colours are the tokens of theme.css, read once per scene since they
  * never change while a page is open.
  */
 
@@ -47,9 +47,7 @@ interface SceneProps {
 }
 
 export default function ShaderScene({ scene, hover, className, onReady }: SceneProps) {
-  const [ink, setInk] = useState<Inks>();
-  useEffect(() => setInk(readInks()), []);
-  if (!ink) return null;
+  const [ink] = useState(readInks);
   return (
     <Shader className={className} colorSpace="srgb" disableTelemetry onReady={onReady}>
       {layers(scene, hover, ink)}

@@ -38,8 +38,6 @@ export const editorLabels = {
   falseValue: "False",
 };
 
-export const keyLabels: Record<InputKey, string> = { E: "E", F: "F", Q: "Q", Space: "Space" };
-
 /**
  * The value of `KeyboardEvent.code` for each key the demo offers: the physical key, as Unity's
  * Keyboard Key reads it, whatever the layout, Shift or Caps Lock.
