@@ -4,13 +4,13 @@ import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 
 import { startServer, type RunningServer } from "./server";
 
-describe("the home page's sections", () => {
-  let server: RunningServer;
-  beforeAll(async () => {
-    server = await startServer();
-  });
-  afterAll(() => server?.stop());
+let server: RunningServer;
+beforeAll(async () => {
+  server = await startServer();
+});
+afterAll(() => server?.stop());
 
+describe("the home page's sections", () => {
   test("underline accent links at rest so colour is not their only cue", async () => {
     const html = parse(await (await fetch(new URL("/agents", server.origin))).text());
     const link = html.querySelector("[data-slot=text-link][data-variant=accent]");
@@ -29,12 +29,6 @@ describe("the home page's sections", () => {
 });
 
 describe("the other projects at the end of a project page", () => {
-  let server: RunningServer;
-  beforeAll(async () => {
-    server = await startServer();
-  });
-  afterAll(() => server?.stop());
-
   test.each([
     ["/projets/lysandra", ["Huzounet", "Atelier"]],
     ["/en/projects/atelier", ["Lysandra", "Huzounet"]],
@@ -50,12 +44,6 @@ describe("the other projects at the end of a project page", () => {
 });
 
 describe("the AI agents note", () => {
-  let server: RunningServer;
-  beforeAll(async () => {
-    server = await startServer();
-  });
-  afterAll(() => server?.stop());
-
   test.each([
     ["/agents", "Retour au sommaire"],
     ["/en/agents", "Back to contents"],
@@ -69,12 +57,6 @@ describe("the AI agents note", () => {
 });
 
 describe("the GitHub calendar on a phone", () => {
-  let server: RunningServer;
-  beforeAll(async () => {
-    server = await startServer();
-  });
-  afterAll(() => server?.stop());
-
   test("keeps only the last 26 weeks, so the days stay large enough to see", async () => {
     const html = parse(await (await fetch(new URL("/", server.origin))).text());
     const cells = html.querySelectorAll("[data-slot=contribution-grid] > span");
@@ -92,12 +74,6 @@ describe("the GitHub calendar on a phone", () => {
 });
 
 describe("the site's voice", () => {
-  let server: RunningServer;
-  beforeAll(async () => {
-    server = await startServer();
-  });
-  afterAll(() => server?.stop());
-
   test.each([
     "/",
     "/projets/lysandra",
@@ -117,12 +93,6 @@ describe("the site's voice", () => {
 });
 
 describe("the name of the agents section", () => {
-  let server: RunningServer;
-  beforeAll(async () => {
-    server = await startServer();
-  });
-  afterAll(() => server?.stop());
-
   test.each(["/", "/agents", "/en/", "/en/agents"])(
     "on %s is just « Agents », with no « IA » or « AI »",
     async (path) => {
@@ -136,12 +106,6 @@ describe("the name of the agents section", () => {
 });
 
 describe("every button", () => {
-  let server: RunningServer;
-  beforeAll(async () => {
-    server = await startServer();
-  });
-  afterAll(() => server?.stop());
-
   test("shows the pointing hand, as links do, unless it is disabled", async () => {
     const html = parse(await (await fetch(new URL("/", server.origin))).text());
     const href = html.querySelector("link[rel=stylesheet]")?.getAttribute("href") ?? "";
