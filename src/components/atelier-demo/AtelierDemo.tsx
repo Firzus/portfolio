@@ -9,7 +9,7 @@ import {
   Prohibition,
   Terminal,
   Trash,
-} from "iconoir-react";
+} from "../ui/icons";
 import { useEffect, useId, useRef, useState } from "react";
 import type * as React from "react";
 import { cn } from "../../lib/utils";

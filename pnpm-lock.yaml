@@ -193,9 +193,6 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
-      iconoir-react:
-        specifier: ^7.12.2
-        version: 7.12.2(react@19.3.1)
       lenis:
         specifier: ^1.3.27
         version: 1.3.27(react@19.3.1)
@@ -1635,11 +1632,6 @@ packages:
         optional: true
       ocache:
         optional: true
-
-  iconoir-react@7.12.2:
-    resolution: {integrity: sha512-BDOIt6qcGY4pgJ+5et2ZjuWEbVKwnpRyTLq7viN3bF+BzpxVWCNDBkMd8iVeHx+QglqciiS8ftgU5Ddvz0Rn6A==}
-    peerDependencies:
-      react: 18 || 19
 
   isbot@5.2.2:
     resolution: {integrity: sha512-iQcBXcd+Rv/pkubRyGh2utW2j1oPG5hZY6TUhVPpqK4G+o3IbxpJNx04hgksjc/N7GK5pEorUxDeg31cFgEk/w==}
@@ -3492,10 +3484,6 @@ snapshots:
     optionalDependencies:
       crossws: 0.4.17(srvx@1.0.8)
       ocache: 0.3.1
-
-  iconoir-react@7.12.2(react@19.3.1):
-    dependencies:
-      react: 19.3.1
 
   isbot@5.2.2: {}
 

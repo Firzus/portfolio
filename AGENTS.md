@@ -5,6 +5,7 @@
 
 ## UI
 
+- Draw custom SVG icons on a 24×24 grid with simple curves, a 1.75-unit `currentColor` stroke, rounded caps and joins, and no fill.
 - Reuse and extend components in `src/components/ui/`. Follow the shadcn/ui composition pattern with UI SDK (`@ui-sdk/react`).
 - Use colocated CSS Modules and design tokens from `src/styles/theme.css`.
 - Put reusable component styles in `@layer components`. Keep the UI SDK layer import first in `src/styles/global.css`.

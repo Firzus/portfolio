@@ -1,5 +1,5 @@
 import styles from "./ProjectPage.module.css";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "iconoir-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "./ui/icons";
 import { contact } from "../content/contact";
 import { projects, type Picture, type Project } from "../content/projects";
 import { gutter } from "../lib/layout";

@@ -1,5 +1,5 @@
 import styles from "./SiteFooter.module.css";
-import { Github, Linkedin, Mail } from "iconoir-react";
+import { Github, Linkedin, Mail } from "./ui/icons";
 import { contact } from "../content/contact";
 import { gutter } from "../lib/layout";
 import { cn } from "../lib/utils";

@@ -1,5 +1,5 @@
 import styles from "./NodeCard.module.css";
-import { NavArrowDown, Xmark } from "iconoir-react";
+import { NavArrowDown, Xmark } from "../ui/icons";
 import type * as React from "react";
 import { cn } from "../../lib/utils";
 import { m } from "../../paraglide/messages.js";

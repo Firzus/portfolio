@@ -1,5 +1,5 @@
 import styles from "./ProjectTile.module.css";
-import { ArrowRight } from "iconoir-react";
+import { ArrowRight } from "./ui/icons";
 import type * as React from "react";
 import { projectHref, type Picture, type Project } from "../content/projects";
 import { cn } from "../lib/utils";

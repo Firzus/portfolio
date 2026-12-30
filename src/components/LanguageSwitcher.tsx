@@ -1,5 +1,5 @@
 import styles from "./LanguageSwitcher.module.css";
-import { Language } from "iconoir-react";
+import { Language } from "./ui/icons";
 import type * as React from "react";
 import type { LocalizedPage } from "../lib/site";
 import { cn } from "../lib/utils";

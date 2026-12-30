@@ -1,5 +1,5 @@
 import styles from "./ScenePreview.module.css";
-import { Cube, Refresh } from "iconoir-react";
+import { Cube, Refresh } from "../ui/icons";
 import { m } from "../../paraglide/messages.js";
 import type { SceneObject } from "./behaviour";
 

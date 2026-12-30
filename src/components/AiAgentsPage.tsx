@@ -1,5 +1,5 @@
 import styles from "./AiAgentsPage.module.css";
-import { ArrowUp, ArrowUpRight } from "iconoir-react";
+import { ArrowUp, ArrowUpRight } from "./ui/icons";
 import type * as React from "react";
 import { useEffect, useState } from "react";
 import {

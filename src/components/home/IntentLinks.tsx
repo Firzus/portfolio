@@ -1,5 +1,5 @@
 import styles from "./IntentLinks.module.css";
-import { ArrowRight, ArrowUpRight, Brain, Gamepad, Mail, Puzzle, Tools } from "iconoir-react";
+import { ArrowRight, ArrowUpRight, Brain, Gamepad, Mail, Puzzle, Tools } from "../ui/icons";
 import type * as React from "react";
 import { contact } from "../../content/contact";
 import { findProject, projectHref } from "../../content/projects";

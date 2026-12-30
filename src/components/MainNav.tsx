@@ -1,5 +1,5 @@
 import styles from "./MainNav.module.css";
-import { ArrowRight } from "iconoir-react";
+import { ArrowRight } from "./ui/icons";
 import type * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { gutter } from "../lib/layout";

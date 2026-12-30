@@ -1,5 +1,5 @@
 import styles from "./NodePicker.module.css";
-import { Folder, NavArrowLeft, NavArrowRight, Plus } from "iconoir-react";
+import { Folder, NavArrowLeft, NavArrowRight, Plus } from "../ui/icons";
 import { useState } from "react";
 import { atelierCatalog } from "../../content/atelier-nodes";
 import { cn } from "../../lib/utils";

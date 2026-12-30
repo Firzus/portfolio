@@ -1,6 +1,6 @@
 import styles from "./GithubActivity.module.css";
 import { getRouteApi } from "@tanstack/react-router";
-import { ArrowUpRight, Github } from "iconoir-react";
+import { ArrowUpRight, Github } from "../ui/icons";
 import { contact } from "../../content/contact";
 import type { GithubActivityData } from "../../lib/github-activity-fn";
 import { cn } from "../../lib/utils";

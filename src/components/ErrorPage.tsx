@@ -1,6 +1,6 @@
 import styles from "./ErrorPage.module.css";
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { CloudXmark, Refresh, WarningTriangle } from "iconoir-react";
+import { CloudXmark, Refresh, WarningTriangle } from "./ui/icons";
 import { useEffect, useState } from "react";
 import { m } from "../paraglide/messages.js";
 import { localizeHref } from "../paraglide/runtime.js";
