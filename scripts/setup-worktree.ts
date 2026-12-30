@@ -1,5 +1,4 @@
-// Prepares a fresh worktree created by T3 Code (see t3.json). It runs before the
-// dependencies are installed, so it may only use Node built-ins.
+// Setup runs before dependencies are installed, so use only Node built-ins.
 import { spawnSync } from "node:child_process";
 import { dirname } from "node:path";
 
@@ -16,7 +15,7 @@ function output(args: readonly string[]): string {
   return spawnSync("git", args, { cwd: worktree, encoding: "utf8" }).stdout.trim();
 }
 
-// T3 branches the worktree from the local base branch, which can lag behind origin.
+// A new worktree may start from a local branch that lags behind origin.
 // Being offline should not block work, so a failed fetch only skips the update.
 if (run("git", ["fetch", "--prune", "--quiet", "origin"]) !== 0) {
   console.warn("Fetch failed: the worktree keeps its base commit.");
