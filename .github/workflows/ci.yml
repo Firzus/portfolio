@@ -24,12 +24,19 @@ jobs:
             command: check
           - name: Build and test
             command: test
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04 queues faster than ubuntu-latest (26.04) and matches the Docker job.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      # The repository is public, so a shallow Git fetch needs no credentials or action download.
+      - name: Checkout
+        run: |
+          export GIT_TERMINAL_PROMPT=0
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          fetch() { timeout -k 5 45 git fetch --no-tags --depth=1 origin "$GITHUB_SHA"; }
+          fetch || { sleep 5 && fetch; } || { sleep 10 && fetch; }
+          git -c checkout.workers=0 checkout --detach FETCH_HEAD
       - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
         with:
           cache: false
@@ -42,9 +49,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - name: Checkout
+        run: |
+          export GIT_TERMINAL_PROMPT=0
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          fetch() { timeout -k 5 45 git fetch --no-tags --depth=1 origin "$GITHUB_SHA"; }
+          fetch || { sleep 5 && fetch; } || { sleep 10 && fetch; }
+          git -c checkout.workers=0 checkout --detach FETCH_HEAD
       - name: Build the image
         run: docker build --tag portfolio .
       - name: Serve both languages from the container
