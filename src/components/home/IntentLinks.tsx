@@ -1,6 +1,8 @@
 import styles from "./IntentLinks.module.css";
+import layout from "../../lib/layout.module.css";
 import { ArrowRight, ArrowUpRight, Brain, Gamepad, Mail, Puzzle, Tools } from "../ui/icons";
 import type * as React from "react";
+import { isExternal } from "../../lib/site";
 import { contact } from "../../content/contact";
 import { findProject, projectHref } from "../../content/projects";
 import { m } from "../../paraglide/messages.js";
@@ -17,7 +19,6 @@ interface Row {
   label: string;
   /** Absent while the destination does not exist yet; the row is then marked provisional. */
   href?: string;
-  external?: boolean;
 }
 
 interface Intent {
@@ -52,7 +53,6 @@ function intents(): Intent[] {
           type: m.row_type_demo(),
           label: m.intent_play_demo(),
           href: findProject("lysandra").site,
-          external: true,
         },
         projectRow("lysandra"),
       ],
@@ -69,7 +69,6 @@ function intents(): Intent[] {
           type: m.row_type_site(),
           label: m.intent_tools_site(),
           href: findProject("huzounet").site,
-          external: true,
         },
         projectRow("huzounet"),
       ],
@@ -122,14 +121,12 @@ function intents(): Intent[] {
           type: m.row_type_profile(),
           label: m.contact_linkedin(),
           href: contact.linkedin,
-          external: true,
         },
         {
           key: "github",
           type: m.row_type_profile(),
           label: m.contact_github(),
           href: contact.github,
-          external: true,
         },
         { key: "cv", type: m.row_type_cv(), label: m.intent_contact_cv() },
       ],
@@ -142,7 +139,7 @@ export function IntentLinks() {
   return (
     <Band aria-labelledby="intents-heading">
       <div>
-        <h2 id="intents-heading" data-reveal className={styles.heading}>
+        <h2 id="intents-heading" data-reveal className={layout.sectionHeading}>
           {m.home_paths_heading()}
         </h2>
         <p className={styles.intro}>{m.home_paths_intro()}</p>
@@ -173,7 +170,7 @@ function IntentBlock({ intent }: { intent: Intent }) {
           <h3 className={styles.title}>{intent.question}</h3>
         </div>
       </div>
-      <ul className={styles.links}>
+      <ul className={layout.linkList}>
         {intent.rows.map((row) => (
           <li key={row.key} data-intent-row={row.key} data-reveal>
             <IntentRow row={row} />
@@ -185,7 +182,7 @@ function IntentBlock({ intent }: { intent: Intent }) {
 }
 
 function IntentRow({ row }: { row: Row }) {
-  const type = <span className={styles.label}>{row.type}</span>;
+  const type = <span className={layout.linkLabel}>{row.type}</span>;
   if (!row.href) {
     return (
       <RowPlaceholder>
@@ -197,12 +194,12 @@ function IntentRow({ row }: { row: Row }) {
       </RowPlaceholder>
     );
   }
-  const Arrow = row.external ? ArrowUpRight : ArrowRight;
+  const Arrow = isExternal(row.href) ? ArrowUpRight : ArrowRight;
   return (
     <RowLink href={row.href}>
       {type}
       <span className={styles.value}>{row.label}</span>
-      <Arrow aria-hidden="true" className={styles.arrow} />
+      <Arrow aria-hidden="true" className={layout.linkArrow} />
     </RowLink>
   );
 }

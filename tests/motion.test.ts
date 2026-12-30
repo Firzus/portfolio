@@ -1,37 +1,11 @@
-import { parse, type HTMLElement } from "node-html-parser";
-import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
+import { describe, expect, test } from "vite-plus/test";
 import { nameMark } from "../src/components/motion/lettering";
 import { thumbLayout } from "../src/components/motion/scrollbarLayout";
 import { advanceScroll } from "../src/components/motion/useWheelInertia";
 import { swollenName } from "../src/components/motion/wave";
-import { startServer, type RunningServer } from "./server";
+import { useTestServer } from "./server";
 
-let server: RunningServer;
-
-beforeAll(async () => {
-  server = await startServer();
-});
-
-afterAll(() => server?.stop());
-
-async function fetchText(path: string): Promise<string> {
-  const response = await fetch(new URL(path, server.origin));
-  expect(response.status).toBe(200);
-  return response.text();
-}
-
-async function page(path: string): Promise<HTMLElement> {
-  return parse(await fetchText(path));
-}
-
-async function stylesheet(html: HTMLElement): Promise<string> {
-  const href = html
-    .querySelectorAll("link[rel=stylesheet]")
-    .map((link) => link.getAttribute("href"))
-    .find(Boolean);
-  expect(href).toBeDefined();
-  return fetchText(href!);
-}
+const { page, stylesheets } = useTestServer();
 
 describe.each([
   { path: "/", label: "Chargement du portfolio" },
@@ -39,7 +13,6 @@ describe.each([
 ])("the loading screen on $path", ({ path, label }) => {
   test("is rendered by the server, hidden from assistive technology", async () => {
     const loader = (await page(path)).querySelector("[data-slot=loader]");
-    expect(loader).not.toBeNull();
     expect(loader?.getAttribute("aria-hidden")).toBe("true");
     expect(loader?.text).toContain(label);
   });
@@ -67,7 +40,7 @@ describe("the page head", () => {
 
 describe("the stylesheet", () => {
   test("hides the loading screen unless the page runs scripts and allows motion", async () => {
-    const css = await stylesheet(await page("/"));
+    const css = await stylesheets(await page("/"));
     // Hidden by default; shown only under html.js with motion allowed, on the session's first page.
     expect(css).toMatch(/\[data-slot=["']?loader["']?\]\s*\{\s*display:\s*none/);
     expect(css).toMatch(
@@ -76,7 +49,7 @@ describe("the stylesheet", () => {
   });
 
   test("turns page transitions off under reduced motion", async () => {
-    const css = await stylesheet(await page("/"));
+    const css = await stylesheets(await page("/"));
     expect(css).toMatch(
       /prefers-reduced-motion:\s*reduce[\s\S]*@view-transition\s*\{\s*navigation:\s*none/,
     );

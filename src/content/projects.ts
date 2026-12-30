@@ -36,7 +36,6 @@ export interface CodeSample {
 export interface Project {
   slug: string;
   name: string;
-  year: string;
   kind: () => string;
   summary: () => string;
   /** The tags shown on the project's card. */
@@ -91,7 +90,6 @@ export const projects: Project[] = [
   {
     slug: "lysandra",
     name: "Lysandra",
-    year: "2026",
     kind: m.project_lysandra_kind,
     summary: m.project_lysandra_summary,
     tags: [m.project_tag_video_game, () => "Action RPG", m.project_tag_demo],
@@ -138,7 +136,6 @@ export const projects: Project[] = [
   {
     slug: "huzounet",
     name: "Huzounet",
-    year: "2025",
     kind: m.project_huzounet_kind,
     summary: m.project_huzounet_summary,
     tags: [m.project_tag_fansite, () => "Dofus", m.project_tag_web],
@@ -175,7 +172,6 @@ export const projects: Project[] = [
   {
     slug: "atelier",
     name: "Atelier",
-    year: "2026",
     kind: m.project_atelier_kind,
     summary: m.project_atelier_summary,
     tags: [m.project_tag_open_source, () => "Unity", m.project_tag_framework],
@@ -210,13 +206,7 @@ export const projects: Project[] = [
       { value: literal("0.1.0"), label: m.project_atelier_stat_version },
       { value: literal("MIT"), label: m.project_atelier_stat_license },
     ],
-    links: [
-      {
-        href: "https://github.com/Firzus/atelier",
-        type: m.row_type_repository,
-        label: m.project_atelier_link,
-      },
-    ],
+    links: [],
     code: {
       fileName: "IsOnScreenCondition.cs",
       source: atelierIsOnScreen,

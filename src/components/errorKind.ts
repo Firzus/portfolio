@@ -2,8 +2,7 @@ export type ErrorKind = "offline" | "updated" | "error";
 
 // How Chrome, Safari and Firefox word a failed `import()`: after a deploy, a tab still running
 // the previous version asks for scripts that the server no longer has.
-const missingScript =
-  /dynamically imported module|Importing a module script failed|error loading dynamically imported module/i;
+const missingScript = /dynamically imported module|Importing a module script failed/i;
 
 /** What went wrong, so the error page can say it plainly and offer the right way out. */
 export function errorKind(error: unknown, online: boolean): ErrorKind {

@@ -18,7 +18,6 @@ export function FluidDefs() {
         </filter>
         <filter id="fluid-ripple" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence
-            data-slot="ripple-noise"
             type="fractalNoise"
             baseFrequency="0.012 0.02"
             numOctaves="2"
@@ -34,7 +33,6 @@ export function FluidDefs() {
             />
           </feTurbulence>
           <feDisplacementMap
-            data-slot="ripple-map"
             in="SourceGraphic"
             in2="noise"
             scale="0"

@@ -6,13 +6,11 @@ import { projectHref } from "./projects";
  * text as it was quoted even after the repository changes.
  */
 const agentSkillsCommit = "b090af668bf381a982b47ae4ba71775494a4b1b0";
-const agentSkills = "https://github.com/Firzus/agent-skills";
+export const agentSkillsRepository = "https://github.com/Firzus/agent-skills";
 const portfolio = "https://github.com/Firzus/portfolio";
 
-export const agentSkillsRepository = agentSkills;
-
 const agentSkillsFile = (path: string): Source => ({
-  href: `${agentSkills}/blob/${agentSkillsCommit}/${path}`,
+  href: `${agentSkillsRepository}/blob/${agentSkillsCommit}/${path}`,
   name: `agent-skills/${path}`,
 });
 
@@ -87,6 +85,8 @@ export interface RequestStep {
   detail: () => string;
 }
 
+const readme = agentSkillsFile("README.md");
+
 /** The diagram of agent-skills' README, as an ordered list. */
 export const requestPath = {
   steps: [
@@ -99,17 +99,16 @@ export const requestPath = {
     { title: m.agents_step_show, detail: m.agents_step_show_detail },
     { title: m.agents_step_ship, detail: m.agents_step_ship_detail },
   ] satisfies RequestStep[],
-  source: agentSkillsFile("README.md"),
+  source: readme,
 };
 
-const readme = agentSkillsFile("README.md");
 const workSkill = agentSkillsFile("skills/stack/work/SKILL.md");
 const operatingPolicy = agentSkillsFile(
   "skills/engineering/setup-harness/references/operating-policy.md",
 );
 
 export const portfolioPullHref = (number: number) => `${portfolio}/pull/${number}`;
-export const agentSkillsPullHref = (number: number) => `${agentSkills}/pull/${number}`;
+export const agentSkillsPullHref = (number: number) => `${agentSkillsRepository}/pull/${number}`;
 
 // A capture at 1000 by 625 CSS pixels, exported at twice that size, the shape of the project pictures.
 const capture = (
@@ -134,7 +133,6 @@ const portfolioPull = (number: number): Source => ({
   name: `portfolio#${number}`,
 });
 
-/** The sections of the note, in reading order. */
 export const noteSections: NoteSection[] = [
   {
     id: "why",
@@ -301,7 +299,7 @@ export const noteSections: NoteSection[] = [
             value: "47",
             label: m.agents_evolution_stat_skills,
             source: {
-              href: `${agentSkills}/tree/${agentSkillsCommit}/skills`,
+              href: `${agentSkillsRepository}/tree/${agentSkillsCommit}/skills`,
               name: "agent-skills/skills",
             },
           },
@@ -309,7 +307,7 @@ export const noteSections: NoteSection[] = [
             value: "192",
             label: m.agents_evolution_stat_pulls,
             source: {
-              href: `${agentSkills}/pulls?q=is%3Apr+is%3Amerged`,
+              href: `${agentSkillsRepository}/pulls?q=is%3Apr+is%3Amerged`,
               name: "agent-skills/pulls",
             },
           },
@@ -317,7 +315,7 @@ export const noteSections: NoteSection[] = [
             value: "235",
             label: m.agents_evolution_stat_commits,
             source: {
-              href: `${agentSkills}/commits/${agentSkillsCommit}`,
+              href: `${agentSkillsRepository}/commits/${agentSkillsCommit}`,
               name: "agent-skills/commits",
             },
           },

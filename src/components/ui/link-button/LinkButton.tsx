@@ -15,12 +15,8 @@ export const buttonVariants = cva(styles.button, {
       /** A secondary action beside the main one. */
       outline: styles.outline,
     },
-    size: {
-      md: styles.md,
-      sm: styles.sm,
-    },
   },
-  defaultVariants: { variant: "solid", size: "md" },
+  defaultVariants: { variant: "solid" },
 });
 
 export type LinkButtonProps = React.ComponentProps<"a"> & VariantProps<typeof buttonVariants>;
@@ -32,7 +28,6 @@ export type LinkButtonProps = React.ComponentProps<"a"> & VariantProps<typeof bu
 export function LinkButton({
   className,
   variant,
-  size,
   children,
   onPointerMove,
   onPointerEnter,
@@ -52,7 +47,7 @@ export function LinkButton({
       }}
       data-slot="link-button"
       data-variant={variant ?? "solid"}
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={cn(buttonVariants({ variant }), className)}
       onPointerEnter={(e) => {
         if (solid) bind.onPointerEnter();
         onPointerEnter?.(e);

@@ -8,4 +8,101 @@
       padding-inline: calc(var(--spacing) * 11);
     }
   }
+  .visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+  .hero {
+    display: grid;
+    border-bottom-width: 1px;
+    border-color: var(--color-line);
+    @media (width >= 64rem) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+  .pageTitle {
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+    letter-spacing: var(--text-display--letter-spacing);
+    font-weight: var(--font-weight-heading);
+  }
+  .pageMeta {
+    margin-top: calc(var(--spacing) * 5);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-muted);
+  }
+  .actionGroup {
+    margin-top: calc(var(--spacing) * 9);
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 2.5);
+  }
+  .sectionGrid {
+    display: grid;
+    gap: calc(var(--spacing) * 8);
+    @media (width >= 64rem) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: calc(var(--spacing) * 16);
+    }
+  }
+  .sectionHeading {
+    font-family: var(--font-display);
+    font-size: var(--text-head);
+    line-height: var(--text-head--line-height);
+    letter-spacing: var(--text-head--letter-spacing);
+    font-weight: var(--font-weight-heading);
+  }
+  .subheading {
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    letter-spacing: var(--text-title--letter-spacing);
+    font-weight: var(--font-weight-heading);
+  }
+  .linkList {
+    border-top-width: 1px;
+    border-color: var(--color-line);
+    @media (width >= 64rem) {
+      grid-column: span 3 / span 3;
+    }
+  }
+  .linkLabel {
+    width: calc(var(--spacing) * 20);
+    flex-shrink: 0;
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+  .linkArrow {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    color: var(--color-muted);
+    [data-slot="row-link"]:hover & {
+      @media (hover: hover) {
+        color: var(--color-accent);
+      }
+    }
+  }
+  .tileDivider {
+    border-color: var(--color-line);
+    @media (width < 48rem) {
+      &:not(*:first-child) {
+        border-top-width: 1px;
+      }
+    }
+    @media (width >= 48rem) {
+      &:not(*:first-child) {
+        border-left-width: 1px;
+      }
+    }
+  }
 }

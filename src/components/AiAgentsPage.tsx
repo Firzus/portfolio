@@ -16,7 +16,7 @@ import {
   type SourcedFigure,
   type ToolLink,
 } from "../content/ai-agents";
-import { gutter } from "../lib/layout";
+import layout from "../lib/layout.module.css";
 import { cn } from "../lib/utils";
 import { m } from "../paraglide/messages.js";
 import { ShaderLayer } from "./motion/shaders/ShaderLayer";
@@ -47,10 +47,10 @@ export function AiAgentsPage() {
 
 function NoteHero() {
   return (
-    <section className={styles.hero}>
-      <div className={cn(gutter, styles.intro)}>
-        <h1 className={styles.title}>{m.agents_title()}</h1>
-        <p className={styles.date}>{m.agents_kind()}</p>
+    <section className={layout.hero}>
+      <div className={cn(layout.gutter, styles.intro)}>
+        <h1 className={layout.pageTitle}>{m.agents_title()}</h1>
+        <p className={layout.pageMeta}>{m.agents_kind()}</p>
         <p className={styles.lead}>{m.agents_lede()}</p>
         <p className={styles.summary}>{m.agents_short_read()}</p>
         <div className={styles.action}>
@@ -67,8 +67,8 @@ function NoteHero() {
 
 function TableOfContents() {
   return (
-    <nav aria-labelledby="toc-heading" className={cn(gutter, styles.index)}>
-      <h2 data-reveal id="toc-heading" className={styles.indexTitle}>
+    <nav aria-labelledby="toc-heading" className={cn(layout.gutter, styles.index)}>
+      <h2 data-reveal id="toc-heading" className={layout.subheading}>
         {m.agents_toc_label()}
       </h2>
       <ol className={styles.entries}>
@@ -118,9 +118,9 @@ function NoteSectionBand({ section }: { section: NoteSection }) {
   const headingId = `${section.id}-heading`;
   return (
     <Band id={section.id} aria-labelledby={headingId}>
-      <div className={styles.section}>
+      <div className={layout.sectionGrid}>
         <div className={styles.headingColumn}>
-          <h2 data-reveal id={headingId} className={styles.heading}>
+          <h2 data-reveal id={headingId} className={layout.sectionHeading}>
             {section.heading()}
           </h2>
           {section.essential && <Chip className={styles.aside}>{m.agents_essential()}</Chip>}
@@ -207,7 +207,7 @@ function Tools({ items }: { items: ToolLink[] }) {
           <RowLink href={tool.href}>
             <span className={styles.number}>{tool.type()}</span>
             <span className={styles.label}>{tool.label()}</span>
-            <ArrowUpRight aria-hidden="true" className={styles.arrow} />
+            <ArrowUpRight aria-hidden="true" className={layout.linkArrow} />
           </RowLink>
         </li>
       ))}
@@ -259,7 +259,7 @@ function RequestPath() {
 function PortfolioPulls({ items }: { items: PortfolioPull[] }) {
   return (
     <div>
-      <h3 id="portfolio-pulls-heading" className={styles.titleSmall}>
+      <h3 id="portfolio-pulls-heading" className={layout.subheading}>
         {m.agents_case_pulls_label()}
       </h3>
       <ul aria-labelledby="portfolio-pulls-heading" className={styles.list}>
@@ -282,7 +282,7 @@ function PortfolioPulls({ items }: { items: PortfolioPull[] }) {
 function MethodChanges({ items }: { items: MethodChange[] }) {
   return (
     <div>
-      <h3 id="method-changes-heading" className={styles.titleSmall}>
+      <h3 id="method-changes-heading" className={layout.subheading}>
         {m.agents_evolution_changes_label()}
       </h3>
       <ul aria-labelledby="method-changes-heading" className={styles.list}>
@@ -291,10 +291,9 @@ function MethodChanges({ items }: { items: MethodChange[] }) {
             <TextLink
               variant="accent"
               href={agentSkillsPullHref(change.number)}
-              aria-label={`agent-skills#${change.number}`}
               className={styles.changeNumber}
             >
-              #{change.number}
+              <span className={layout.visuallyHidden}>agent-skills</span>#{change.number}
             </TextLink>
             <div className={styles.description}>
               <p className={styles.body}>{withCode(change.change())}</p>

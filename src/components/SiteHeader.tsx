@@ -1,6 +1,6 @@
 import styles from "./SiteHeader.module.css";
 import { Link } from "@tanstack/react-router";
-import { gutter } from "../lib/layout";
+import layout from "../lib/layout.module.css";
 import type { LocalizedPage } from "../lib/site";
 import { cn } from "../lib/utils";
 import type { Locale } from "../paraglide/runtime.js";
@@ -22,7 +22,7 @@ export function SiteHeader({ pages, currentLocale, current }: SiteHeaderProps) {
     <header
       data-slot="site-header"
       className={cn(
-        gutter,
+        layout.gutter,
         styles.header,
         // Without scripts the menu stays a list, which needs a second line on a phone.
         styles.fallback,
@@ -36,7 +36,7 @@ export function SiteHeader({ pages, currentLocale, current }: SiteHeaderProps) {
         className={styles.home}
       >
         <NameMark />
-        <span data-accessible-name className={styles.name}>
+        <span data-accessible-name className={layout.visuallyHidden}>
           Lilian PRIEU
         </span>
       </Link>

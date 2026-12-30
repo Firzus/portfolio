@@ -5,26 +5,17 @@
     gap: calc(var(--spacing) * 3);
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    &::before {
-      width: calc(1 / 12 * 100%);
-      content: "";
-      flex-shrink: 0;
-    }
+    &::before,
     &::after {
       width: calc(1 / 12 * 100%);
       content: "";
       flex-shrink: 0;
+      @media (width >= 48rem) {
+        width: calc(1 / 8 * 100%);
+      }
     }
     @media (width >= 48rem) {
       gap: calc(var(--spacing) * 5);
-      &::before {
-        content: "";
-        width: calc(1 / 8 * 100%);
-      }
-      &::after {
-        content: "";
-        width: calc(1 / 8 * 100%);
-      }
     }
   }
   .slide {

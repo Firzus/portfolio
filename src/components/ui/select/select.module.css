@@ -22,7 +22,8 @@
   .arrow {
     flex-shrink: 0;
   }
-  .icon {
+  .icon,
+  .check {
     width: calc(var(--spacing) * 3.5);
     height: calc(var(--spacing) * 3.5);
   }
@@ -52,9 +53,5 @@
     &[data-highlighted] {
       background-color: color-mix(in oklab, var(--color-ink) 10%, transparent);
     }
-  }
-  .check {
-    width: calc(var(--spacing) * 3.5);
-    height: calc(var(--spacing) * 3.5);
   }
 }

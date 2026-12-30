@@ -45,6 +45,9 @@
 }
 .fields {
   margin-top: var(--spacing);
+}
+.fields,
+.mode {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -98,11 +101,6 @@
   @media (prefers-reduced-motion: no-preference) {
     animation: var(--animate-pulse);
   }
-}
-.mode {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
 }
 .label {
   font-size: var(--text-label);

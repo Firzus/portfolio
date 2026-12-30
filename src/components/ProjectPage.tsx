@@ -2,7 +2,7 @@ import styles from "./ProjectPage.module.css";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "./ui/icons";
 import { contact } from "../content/contact";
 import { projects, type Picture, type Project } from "../content/projects";
-import { gutter } from "../lib/layout";
+import layout from "../lib/layout.module.css";
 import { cn } from "../lib/utils";
 import { m } from "../paraglide/messages.js";
 import { localizeHref } from "../paraglide/runtime.js";
@@ -37,8 +37,8 @@ export function ProjectPage({ project }: { project: Project }) {
       <ProjectHero project={project} picture={staged ? undefined : lead} />
 
       <Band aria-labelledby="context-heading">
-        <div className={styles.section}>
-          <h2 data-reveal id="context-heading" className={cn(styles.sectionHeading, styles.narrow)}>
+        <div className={layout.sectionGrid}>
+          <h2 data-reveal id="context-heading" className={cn(layout.sectionHeading, styles.narrow)}>
             {m.project_context_heading()}
           </h2>
           <div className={styles.paragraphs}>
@@ -52,7 +52,7 @@ export function ProjectPage({ project }: { project: Project }) {
       <Band aria-labelledby="role-heading">
         <div className={styles.role}>
           <div className={styles.narrow}>
-            <h2 data-reveal id="role-heading" className={styles.sectionHeading}>
+            <h2 data-reveal id="role-heading" className={layout.sectionHeading}>
               {m.project_role_heading()}
             </h2>
             <p className={styles.description}>{project.role()}</p>
@@ -65,7 +65,7 @@ export function ProjectPage({ project }: { project: Project }) {
             </ul>
           </div>
           <div className={styles.wide}>
-            <h2 data-reveal id="built-heading" className={styles.subtitle}>
+            <h2 data-reveal id="built-heading" className={layout.subheading}>
               {m.project_built_heading()}
             </h2>
             <ul aria-labelledby="built-heading" className={styles.list}>
@@ -83,7 +83,7 @@ export function ProjectPage({ project }: { project: Project }) {
         <Band aria-labelledby="demo-heading">
           <div className={styles.demo}>
             <div className={styles.narrow}>
-              <h2 data-reveal id="demo-heading" className={styles.sectionHeading}>
+              <h2 data-reveal id="demo-heading" className={layout.sectionHeading}>
                 {m.project_atelier_demo_heading()}
               </h2>
               <p className={styles.description}>{m.project_atelier_demo_intro()}</p>
@@ -102,8 +102,8 @@ export function ProjectPage({ project }: { project: Project }) {
             aria-labelledby="pictures-heading"
             aria-roledescription={m.carousel_role()}
           >
-            <div className={cn(gutter, styles.toolbar)}>
-              <h2 data-reveal id="pictures-heading" className={styles.sectionHeading}>
+            <div className={cn(layout.gutter, styles.toolbar)}>
+              <h2 data-reveal id="pictures-heading" className={layout.sectionHeading}>
                 {m.project_pictures_heading()}
               </h2>
               <div className={styles.controls}>
@@ -144,7 +144,7 @@ export function ProjectPage({ project }: { project: Project }) {
 
       {pictures.length > 0 && project.gallery !== "carousel" && (
         <Band aria-labelledby="pictures-heading">
-          <h2 data-reveal id="pictures-heading" className={styles.sectionHeading}>
+          <h2 data-reveal id="pictures-heading" className={layout.sectionHeading}>
             {m.project_pictures_heading()}
           </h2>
           <ul className={styles.pictures}>
@@ -159,9 +159,9 @@ export function ProjectPage({ project }: { project: Project }) {
 
       {project.code && (
         <Band aria-labelledby="code-heading">
-          <div className={styles.section}>
+          <div className={layout.sectionGrid}>
             <div className={styles.narrow}>
-              <h2 data-reveal id="code-heading" className={styles.sectionHeading}>
+              <h2 data-reveal id="code-heading" className={layout.sectionHeading}>
                 {m.project_code_heading()}
               </h2>
               <p className={styles.description}>{project.code.intro()}</p>
@@ -180,25 +180,25 @@ export function ProjectPage({ project }: { project: Project }) {
       )}
 
       <Band aria-labelledby="links-heading">
-        <div className={styles.section}>
-          <h2 data-reveal id="links-heading" className={cn(styles.sectionHeading, styles.narrow)}>
+        <div className={layout.sectionGrid}>
+          <h2 data-reveal id="links-heading" className={cn(layout.sectionHeading, styles.narrow)}>
             {m.project_links_heading()}
           </h2>
-          <ul className={styles.links}>
+          <ul className={layout.linkList}>
             {project.links.map((link) => (
               <li key={link.href} data-reveal>
                 <RowLink href={link.href}>
-                  <span className={styles.label}>{link.type()}</span>
+                  <span className={layout.linkLabel}>{link.type()}</span>
                   <span className={styles.value}>{link.label()}</span>
-                  <ArrowUpRight aria-hidden="true" className={styles.arrow} />
+                  <ArrowUpRight aria-hidden="true" className={layout.linkArrow} />
                 </RowLink>
               </li>
             ))}
             <li>
               <RowLink href={contact.email}>
-                <span className={styles.label}>{m.contact_email()}</span>
+                <span className={layout.linkLabel}>{m.contact_email()}</span>
                 <span className={styles.value}>{m.project_contact_row()}</span>
-                <ArrowRight aria-hidden="true" className={styles.arrow} />
+                <ArrowRight aria-hidden="true" className={layout.linkArrow} />
               </RowLink>
             </li>
           </ul>
@@ -206,7 +206,7 @@ export function ProjectPage({ project }: { project: Project }) {
       </Band>
 
       <Band aria-labelledby="others-heading">
-        <h2 data-reveal id="others-heading" className={styles.sectionHeading}>
+        <h2 data-reveal id="others-heading" className={layout.sectionHeading}>
           {m.project_others_heading()}
         </h2>
         <ul className={styles.others}>
@@ -217,7 +217,7 @@ export function ProjectPage({ project }: { project: Project }) {
                 key={other.slug}
                 project={other}
                 picture={other.pictures[0]}
-                className={styles.tile}
+                className={layout.tileDivider}
               />
             ))}
         </ul>
@@ -230,10 +230,10 @@ function ProjectHero({ project, picture }: { project: Project; picture?: Picture
   const [primary] = project.links;
   const stage = useHover();
   return (
-    <section className={styles.hero}>
-      <div className={cn(gutter, styles.intro)}>
-        <h1 className={styles.title}>{project.name}</h1>
-        <p className={styles.period}>
+    <section className={layout.hero}>
+      <div className={cn(layout.gutter, styles.intro)}>
+        <h1 className={layout.pageTitle}>{project.name}</h1>
+        <p className={layout.pageMeta}>
           {project.kind()} · {project.period()}
         </p>
         <p className={styles.summary}>{project.summary()}</p>
@@ -242,7 +242,7 @@ function ProjectHero({ project, picture }: { project: Project; picture?: Picture
             {project.signature()}
           </p>
         )}
-        <div className={styles.actions}>
+        <div className={layout.actionGroup}>
           {primary && (
             <LinkButton href={primary.href}>
               {primary.label()}

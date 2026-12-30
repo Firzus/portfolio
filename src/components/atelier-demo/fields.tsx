@@ -29,17 +29,9 @@ function FieldRow({
 }
 
 /** A field the demo does not let the visitor change, shown as Unity shows it. */
-export function StaticField({
-  label,
-  value,
-  indent,
-}: {
-  label: string;
-  value: string;
-  indent?: boolean;
-}) {
+export function StaticField({ label, value }: { label: string; value: string }) {
   return (
-    <FieldRow label={label} indent={indent}>
+    <FieldRow label={label}>
       <div className={cn(styles.control, styles.staticValue)}>{value}</div>
     </FieldRow>
   );

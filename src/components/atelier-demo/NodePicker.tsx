@@ -88,9 +88,9 @@ export function NodePicker<Type extends string>({ kind, runnable, onPick }: Node
                   onClick={() => setFolder([...folder, name])}
                   className={styles.row}
                 >
-                  <Folder aria-hidden="true" className={styles.folder} />
+                  <Folder aria-hidden="true" className={styles.folderIcon} />
                   <span className={styles.label}>{name}</span>
-                  <NavArrowRight aria-hidden="true" className={styles.arrow} />
+                  <NavArrowRight aria-hidden="true" className={styles.folderIcon} />
                 </button>
               </li>
             ))}

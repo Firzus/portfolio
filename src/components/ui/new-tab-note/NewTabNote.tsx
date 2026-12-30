@@ -1,4 +1,4 @@
-import styles from "./new-tab-note.module.css";
+import layout from "../../../lib/layout.module.css";
 import { m } from "../../../paraglide/messages.js";
 
 /**
@@ -7,7 +7,7 @@ import { m } from "../../../paraglide/messages.js";
  */
 export function NewTabNote() {
   return (
-    <span data-slot="new-tab-note" className={styles.note}>
+    <span data-slot="new-tab-note" className={layout.visuallyHidden}>
       {` ${m.link_new_tab()}`}
     </span>
   );

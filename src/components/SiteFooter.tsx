@@ -1,7 +1,7 @@
 import styles from "./SiteFooter.module.css";
 import { Github, Linkedin, Mail } from "./ui/icons";
 import { contact } from "../content/contact";
-import { gutter } from "../lib/layout";
+import layout from "../lib/layout.module.css";
 import { cn } from "../lib/utils";
 import { m } from "../paraglide/messages.js";
 import { NameMark } from "./motion/NameMark";
@@ -28,7 +28,7 @@ export function SiteFooter() {
         <div data-footer-glow className={styles.glow}>
           <ShaderLayer scene="hero" hover={hover} />
         </div>
-        <div className={cn(gutter, styles.content)}>
+        <div className={cn(layout.gutter, styles.content)}>
           <nav aria-label={m.footer_nav_label()}>
             <ul className={styles.contact}>
               {navLinks().map((link) => (
@@ -57,7 +57,7 @@ export function SiteFooter() {
             <p className={styles.copyright}>Lilian PRIEU · {m.job_title()}</p>
           </section>
         </div>
-        <div data-footer-name className={cn(gutter, styles.signature)}>
+        <div data-footer-name className={cn(layout.gutter, styles.signature)}>
           <NameMark className={styles.mark} />
         </div>
       </div>

@@ -21,11 +21,10 @@ export function ErrorPage({ error }: ErrorComponentProps) {
     const update = () => setKind(errorKind(error, navigator.onLine));
     update();
     // Back online, the page that could not load gets another try on its own.
-    const retry = () => reload();
-    window.addEventListener("online", retry);
+    window.addEventListener("online", reload);
     window.addEventListener("offline", update);
     return () => {
-      window.removeEventListener("online", retry);
+      window.removeEventListener("online", reload);
       window.removeEventListener("offline", update);
     };
   }, [error]);
