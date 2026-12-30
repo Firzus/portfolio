@@ -1,42 +1,9 @@
-import { useRouter } from "@tanstack/react-router";
-import Lenis from "lenis";
 import { useEffect } from "react";
-import { prefersReducedMotion, transitionOriginKey } from "../../lib/motion";
+import { transitionOriginKey } from "../../lib/motion";
 
-/** The page's smooth scroller, for controls that move the page (the scrollbar drop). */
-export const pageScroll: { lenis?: Lenis } = {};
-
-/** Moves the page, through the smooth scroller when there is one so both stay in step. */
-export function scrollPageTo(y: number, immediate: boolean) {
-  if (pageScroll.lenis) pageScroll.lenis.scrollTo(y, { immediate });
-  else window.scrollTo({ top: y, behavior: immediate ? "instant" : "smooth" });
-}
-
-/**
- * Page-level motion:
- * - smooth scrolling with inertia (Lenis), skipped under reduced motion;
- * - preparation of the page transition styled in global.css: the click point is kept, for this
- *   document and for the next one, so the new page spreads from there, and a clicked project
- *   picture is named so the browser morphs it into the project page's hero picture.
- */
-export function usePageMotion() {
-  const router = useRouter();
+/** Pass the click position and selected project picture to the CSS view transition. */
+export function usePageTransitions() {
   useEffect(() => {
-    const lenis = prefersReducedMotion()
-      ? undefined
-      : // Nested scroll areas (the Atelier demo's lists) keep the wheel instead of the page.
-        new Lenis({ autoRaf: true, anchors: true, allowNestedScroll: true, lerp: 0.09 });
-    pageScroll.lenis = lenis;
-    // Inertia still running would carry on over the router's scroll to the top or its restored
-    // position, so it stops when the router changes page.
-    const stopInertia = router.subscribe("onBeforeNavigate", (event) => {
-      if (!event.pathChanged || !lenis) return;
-      // Stopping resets the scroller to where the page is, dropping the inertia; call reset()
-      // directly instead once Lenis makes it public.
-      lenis.stop();
-      lenis.start();
-    });
-
     const root = document.documentElement;
     const named = new Set<HTMLElement>();
     const clearNames = () => {
@@ -89,11 +56,8 @@ export function usePageMotion() {
     window.addEventListener("pageshow", onShow);
     return () => {
       document.removeEventListener("click", onClick, true);
-      stopInertia();
       window.removeEventListener("pageshow", onShow);
       clearNames();
-      lenis?.destroy();
-      pageScroll.lenis = undefined;
     };
-  }, [router]);
+  }, []);
 }

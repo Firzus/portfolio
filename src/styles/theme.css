@@ -116,6 +116,7 @@
   --shape-drop-4: 54% 46% 40% 60% / 42% 54% 46% 58%;
 
   /* Motion */
+  --wheel-easing: 0.09; /* Fraction of the remaining distance covered per frame at 60 Hz. */
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --default-transition-duration: 150ms;

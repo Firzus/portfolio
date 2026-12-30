@@ -11,8 +11,9 @@ import {
 import type { ReactNode } from "react";
 import { FluidDefs } from "../components/motion/FluidDefs";
 import { Loader } from "../components/motion/Loader";
-import { usePageMotion } from "../components/motion/pageScroll";
+import { usePageTransitions } from "../components/motion/usePageTransitions";
 import { ScrollBar } from "../components/motion/ScrollBar";
+import { useWheelInertia } from "../components/motion/useWheelInertia";
 import { useReveal } from "../components/motion/useReveal";
 import { NotFoundPage } from "../components/NotFoundPage";
 import { SiteFooter } from "../components/SiteFooter";
@@ -64,7 +65,8 @@ function RootDocument({ children }: { children: ReactNode }) {
   // A missing page has no version in another language to point to.
   const pages = notFound ? [] : localizedPages(pathname);
   const fallback = defaultPage(pages);
-  usePageMotion();
+  usePageTransitions();
+  useWheelInertia(pathname);
   useReveal();
 
   return (

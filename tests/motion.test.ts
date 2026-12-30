@@ -2,6 +2,7 @@ import { parse, type HTMLElement } from "node-html-parser";
 import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 import { nameMark } from "../src/components/motion/lettering";
 import { thumbLayout } from "../src/components/motion/scrollbarLayout";
+import { advanceScroll } from "../src/components/motion/useWheelInertia";
 import { swollenName } from "../src/components/motion/wave";
 import { startServer, type RunningServer } from "./server";
 
@@ -115,5 +116,19 @@ describe("the scrollbar drop", () => {
 
   test("is not needed when the page fits the window", () => {
     expect(thumbLayout({ view: 800, page: 800, room: 780, scroll: 0 }).scrollable).toBe(false);
+  });
+});
+
+describe("wheel inertia", () => {
+  test("travels the same distance at 60 and 120 Hz", () => {
+    const step = 1000 / 60;
+    const half = advanceScroll(0, 100, step / 2, 0.09);
+    expect(advanceScroll(0, 100, step, 0.09)).toBeCloseTo(9);
+    expect(advanceScroll(half, 100, step / 2, 0.09)).toBeCloseTo(9);
+  });
+
+  test("settles exactly on the target in either direction", () => {
+    expect(advanceScroll(0, 510, 2000, 0.09)).toBe(510);
+    expect(advanceScroll(510, 0, 2000, 0.09)).toBe(0);
   });
 });

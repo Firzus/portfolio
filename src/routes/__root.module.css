@@ -1,5 +1,8 @@
 .document {
   scroll-padding-top: calc(var(--spacing) * 16);
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
 }
 .body {
   background-color: var(--color-field);

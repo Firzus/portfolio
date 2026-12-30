@@ -1,7 +1,6 @@
 import styles from "./ScrollBar.module.css";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { hasFinePointer, prefersReducedMotion } from "../../lib/motion";
-import { scrollPageTo } from "./pageScroll";
 import { thumbLayout } from "./scrollbarLayout";
 
 /**
@@ -121,7 +120,10 @@ export function ScrollBar() {
     drop.setPointerCapture(e.pointerId);
     bar.dataset.dragging = "";
     const move = (ev: PointerEvent) =>
-      scrollPageTo(startScroll + ((ev.clientY - startY) / room) * span, true);
+      window.scrollTo({
+        top: startScroll + ((ev.clientY - startY) / room) * span,
+        behavior: "instant",
+      });
     const up = () => {
       delete bar.dataset.dragging;
       drop.removeEventListener("pointermove", move);
@@ -140,7 +142,7 @@ export function ScrollBar() {
     const r = bar.getBoundingClientRect();
     const span = document.documentElement.scrollHeight - window.innerHeight;
     const at = (e.clientY - r.top - drop.offsetHeight / 2) / (r.height - drop.offsetHeight);
-    scrollPageTo(Math.max(0, Math.min(1, at)) * span, false);
+    window.scrollTo({ top: Math.max(0, Math.min(1, at)) * span });
   };
 
   if (!active) return null;
