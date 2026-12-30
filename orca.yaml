@@ -1,4 +1,3 @@
 scripts:
   setup: node scripts/setup-worktree.ts
-  archive: git clean -fdX -- node_modules/ dist/ .output/ .nitro/ .tanstack/
 setupAgentStartupPolicy: wait-for-setup
