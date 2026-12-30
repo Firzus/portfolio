@@ -1,16 +1,16 @@
 # Keep both Node images in sync with devEngines.runtime.version in package.json.
 FROM node:26.13.0-slim AS build
 WORKDIR /app
+ENV CI=true \
+    npm_config_update_notifier=false
 # pnpm version: keep in sync with "packageManager" in package.json.
-RUN npm install --global pnpm@12.16.1
+RUN npm install --global --no-audit --no-fund --ignore-scripts pnpm@12.16.1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY project.inlang/settings.json project.inlang/paraglide.config.js project.inlang/
-COPY messages messages
-# Installing also runs `prepare`, which compiles the Paraglide messages.
-RUN pnpm install --frozen-lockfile
+# Dependencies have no native install scripts; Paraglide compiles during vp build.
+RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY . .
-# Fails when a translation is missing or empty.
-RUN pnpm run build
+# Run translation validation concurrently with the production build; fail if either fails.
+RUN pnpm run check:translations & pid=$!; pnpm exec vp build; build_status=$?; wait "$pid"; check_status=$?; [ "$build_status" -eq 0 ] && [ "$check_status" -eq 0 ]
 
 FROM node:26.13.0-slim
 WORKDIR /app
