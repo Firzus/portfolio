@@ -4,6 +4,8 @@
 .claude
 AGENTS.md
 orca.yaml
+compose.lprieu.yaml
+README.md
 scripts
 tests
 node_modules
