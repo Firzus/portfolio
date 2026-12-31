@@ -38,22 +38,45 @@ export function ScrollBar() {
     let idle = 0;
     let frame = 0;
 
-    const layout = () => {
+    // Cache layout metrics outside scroll ticks so scrolling writes only compositor properties.
+    let view = 0;
+    let page = 0;
+    let room = 0;
+    let lastSize = -1;
+    let lastOrigin = "";
+
+    const positionThumb = (scroll: number) => {
+      const { offset } = thumbLayout({ view, page, room, scroll });
+      drop.style.translate = `0 ${offset}px`;
+    };
+
+    const measure = () => {
+      view = window.innerHeight;
+      page = document.documentElement.scrollHeight;
+      room = bar.clientHeight;
       const { size, offset, scrollable } = thumbLayout({
-        view: window.innerHeight,
-        page: document.documentElement.scrollHeight,
-        room: bar.clientHeight,
+        view,
+        page,
+        room,
         scroll: window.scrollY,
       });
-      drop.style.height = `${size}px`;
-      drop.style.translate = "0 " + offset + "px";
+      if (size !== lastSize) {
+        lastSize = size;
+        drop.style.height = `${size}px`;
+      }
+      drop.style.translate = `0 ${offset}px`;
       const state = bar.dataset.state;
-      if (!scrollable) bar.dataset.state = "hidden";
-      else if (!state || state === "hidden") bar.dataset.state = "idle";
+      if (!scrollable) {
+        if (state !== "hidden") bar.dataset.state = "hidden";
+      } else if (!state || state === "hidden") {
+        bar.dataset.state = "idle";
+      }
     };
 
     const wake = () => {
-      if (bar.dataset.state !== "hidden") bar.dataset.state = "active";
+      if (bar.dataset.state !== "hidden" && bar.dataset.state !== "active") {
+        bar.dataset.state = "active";
+      }
       window.clearTimeout(idle);
       idle = window.setTimeout(() => {
         if (
@@ -66,35 +89,43 @@ export function ScrollBar() {
     };
 
     const resetStretch = () => {
-      delete drop.dataset.stretching;
+      if ("stretching" in drop.dataset) delete drop.dataset.stretching;
       drop.style.removeProperty("scale");
     };
-    const onScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        layout();
-        wake();
-        if (reduced.matches) return;
-        const now = performance.now();
-        const speed = (window.scrollY - lastY) / Math.max(1, now - lastT);
-        lastY = window.scrollY;
-        lastT = now;
-        // A fast scroll pulls the drop long and thin, toward where the page is heading.
-        const amount = Math.min(Math.abs(speed) * 0.12, 0.25);
-        drop.style.transformOrigin = speed > 0 ? "50% 0%" : "50% 100%";
-        drop.dataset.stretching = "";
-        drop.style.scale = 1 - amount * 0.2 + " " + (1 + amount);
-        window.clearTimeout(settle);
-        settle = window.setTimeout(resetStretch, 120);
-      });
+
+    const update = () => {
+      frame = 0;
+      const scroll = window.scrollY;
+      positionThumb(scroll);
+      wake();
+      if (reduced.matches) return;
+      const now = performance.now();
+      const speed = (scroll - lastY) / Math.max(1, now - lastT);
+      lastY = scroll;
+      lastT = now;
+      // A fast scroll pulls the drop long and thin, toward where the page is heading.
+      const amount = Math.min(Math.abs(speed) * 0.12, 0.25);
+      const origin = speed > 0 ? "50% 0%" : "50% 100%";
+      if (origin !== lastOrigin) {
+        lastOrigin = origin;
+        drop.style.transformOrigin = origin;
+      }
+      if (!("stretching" in drop.dataset)) drop.dataset.stretching = "";
+      drop.style.scale = `${1 - amount * 0.2} ${1 + amount}`;
+      window.clearTimeout(settle);
+      settle = window.setTimeout(resetStretch, 120);
     };
 
-    layout();
-    const resize = new ResizeObserver(layout);
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    measure();
+    const resize = new ResizeObserver(measure);
     resize.observe(document.body);
     reduced.addEventListener("change", resetStretch);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", layout);
+    window.addEventListener("resize", measure, { passive: true });
     // The idle timer leaves the drop lit while it is held or hovered, so it restarts on release.
     bar.addEventListener("pointerup", wake);
     bar.addEventListener("pointerleave", wake);
@@ -105,7 +136,7 @@ export function ScrollBar() {
       resize.disconnect();
       reduced.removeEventListener("change", resetStretch);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", layout);
+      window.removeEventListener("resize", measure);
       bar.removeEventListener("pointerup", wake);
       bar.removeEventListener("pointerleave", wake);
     };

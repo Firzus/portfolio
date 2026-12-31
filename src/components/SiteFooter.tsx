@@ -58,7 +58,7 @@ export function SiteFooter() {
           </section>
         </div>
         <div data-footer-name className={cn(layout.gutter, styles.signature)}>
-          <NameMark className={styles.mark} />
+          <NameMark fade className={styles.mark} />
         </div>
       </div>
     </footer>

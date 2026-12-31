@@ -11,6 +11,7 @@ import { useRipple } from "../../motion/fluid";
 export function Thumbnail({
   className,
   loading = "lazy",
+  decoding = "async",
   ref,
   ...props
 }: React.ComponentProps<"img">) {
@@ -21,6 +22,7 @@ export function Thumbnail({
       ref={refs}
       data-slot="thumbnail"
       loading={loading}
+      decoding={decoding}
       className={cn(styles.image, className)}
       {...props}
     />

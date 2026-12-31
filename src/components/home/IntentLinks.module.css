@@ -35,6 +35,7 @@
   flex-shrink: 0;
   place-items: center;
   overflow: hidden;
+  contain: layout paint style;
 }
 .shader {
   z-index: -10;

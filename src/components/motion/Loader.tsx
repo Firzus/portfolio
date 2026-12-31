@@ -1,6 +1,6 @@
 import styles from "./Loader.module.css";
 import { useEffect, useRef, useState } from "react";
-import { loaderPlayedKey, signalLoaderDone } from "../../lib/motion";
+import { loaderPlayedKey } from "../../lib/motion";
 import { m } from "../../paraglide/messages.js";
 import { nameMark } from "./lettering";
 import { drawSwell } from "./wave";
@@ -41,7 +41,6 @@ export function Loader() {
   useEffect(() => {
     const el = root.current;
     if (!el || getComputedStyle(el).display === "none") {
-      signalLoaderDone();
       setDone(true);
       return;
     }
@@ -65,7 +64,6 @@ export function Loader() {
       } catch {
         // Storage can be refused (private mode); the loader then plays on every full load.
       }
-      signalLoaderDone();
       setDone(true);
     };
     // The root animation is the failsafe if resources never finish loading.

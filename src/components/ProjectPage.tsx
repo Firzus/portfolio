@@ -133,6 +133,7 @@ export function ProjectPage({ project }: { project: Project }) {
                     width={picture.width}
                     height={picture.height}
                     loading="lazy"
+                    decoding="async"
                     className={styles.video}
                   />
                 </CarouselSlide>
