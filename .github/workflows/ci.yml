@@ -153,6 +153,8 @@ jobs:
               "https://vps.lprieu.dev/webhooks/source/github/events/manual",
               data=payload,
               headers={
+                  # Cloudflare rejects urllib's default user agent. Keep this until the edge policy changes.
+                  "User-Agent": f"{repo} GitHub Actions",
                   "Content-Type": "application/json",
                   "X-GitHub-Event": "push",
                   "X-Hub-Signature-256": f"sha256={signature}",
