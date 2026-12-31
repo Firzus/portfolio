@@ -207,6 +207,7 @@
   flex-shrink: 0;
   place-items: center;
   overflow: hidden;
+  contain: layout paint style;
   font-size: var(--text-caption);
   line-height: var(--text-caption--line-height);
   font-weight: var(--font-weight-semibold);

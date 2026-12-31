@@ -5,15 +5,6 @@ export const prefersReducedMotion = () =>
 /** Whether the page is driven by a mouse or trackpad, which can hover and scroll finely. */
 export const hasFinePointer = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-let resolveLoader: () => void = () => {};
-
-/**
- * Resolves once the loading screen is gone, or at once when it does not play. GPU work should
- * wait for it: compiling shaders blocks the main thread long enough to make the loader stutter.
- */
-export const loaderDone = new Promise<void>((resolve) => (resolveLoader = resolve));
-export const signalLoaderDone = () => resolveLoader();
-
 /** Session key set once the loading screen has played, so later full page loads skip it. */
 export const loaderPlayedKey = "loader-played";
 

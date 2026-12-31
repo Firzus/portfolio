@@ -112,3 +112,54 @@ jobs:
       - name: Container logs
         if: failure()
         run: docker logs portfolio
+
+  deploy:
+    name: Deploy
+    needs: [check, test, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Queue the tested commit in Coolify
+        env:
+          WEBHOOK_SECRET: ${{ secrets.COOLIFY_WEBHOOK_SECRET }}
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import hmac
+          import json
+          import os
+          import urllib.request
+
+          env = os.environ
+          repo = env["GITHUB_REPOSITORY"]
+          sha = env["GITHUB_SHA"]
+          # A rerun of an older workflow must not roll production back.
+          head = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/git/ref/heads/main",
+              headers={"Authorization": "Bearer " + env["GH_TOKEN"]},
+          )
+          with urllib.request.urlopen(head, timeout=15) as response:
+              if json.load(response)["object"]["sha"] != sha:
+                  raise SystemExit("This commit is no longer the tip of main.")
+
+          payload = json.dumps({
+              "repository": {"full_name": repo},
+              "ref": env["GITHUB_REF"],
+              "after": sha,
+          }).encode()
+          signature = hmac.digest(env["WEBHOOK_SECRET"].encode(), payload, "sha256").hex()
+          request = urllib.request.Request(
+              "https://vps.lprieu.dev/webhooks/source/github/events/manual",
+              data=payload,
+              headers={
+                  "Content-Type": "application/json",
+                  "X-GitHub-Event": "push",
+                  "X-Hub-Signature-256": f"sha256={signature}",
+              },
+          )
+          with urllib.request.urlopen(request, timeout=30) as response:
+              results = json.load(response)
+          if len(results) != 1 or results[0]["status"] != "success":
+              raise SystemExit("Coolify did not queue the deployment.")
+          print("Queued deployment", results[0]["deployment_uuid"], "for", sha)

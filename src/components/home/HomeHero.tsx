@@ -54,6 +54,7 @@ function HeroPictures() {
                   width={picture.width}
                   height={picture.height}
                   loading={first ? "eager" : "lazy"}
+                  decoding={first ? "auto" : "async"}
                   fetchPriority={first ? "high" : "auto"}
                   data-transition-picture
                   className={styles.image}

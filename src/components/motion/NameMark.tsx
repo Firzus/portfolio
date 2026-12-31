@@ -1,5 +1,5 @@
 import styles from "./NameMark.module.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { hasFinePointer, prefersReducedMotion } from "../../lib/motion";
 import { cn } from "../../lib/utils";
 import { nameMark } from "./lettering";
@@ -10,7 +10,8 @@ import { drawSwell } from "./wave";
  * it is hovered, a swell runs through the letters once, as on the loading screen. Decorative: the
  * link names itself with hidden text.
  */
-export function NameMark({ className }: { className?: string }) {
+export function NameMark({ className, fade = false }: { className?: string; fade?: boolean }) {
+  const gradient = useId();
   const mark = useRef<SVGSVGElement>(null);
   useEffect(() => {
     const svg = mark.current;
@@ -51,7 +52,15 @@ export function NameMark({ className }: { className?: string }) {
       viewBox={`0 0 ${nameMark.width} ${nameMark.height}`}
       className={cn(styles.mark, className)}
     >
-      <path d={nameMark.d} />
+      {fade && (
+        <defs>
+          <linearGradient id={gradient} x2="0" y2="100%">
+            <stop offset="10%" stopColor="currentColor" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+      )}
+      <path d={nameMark.d} fill={fade ? `url(#${gradient})` : undefined} />
     </svg>
   );
 }

@@ -173,7 +173,5 @@
   --duration-wave: 1.6s;
   --duration-fill: 900ms;
   --duration-finish: 600ms;
-  --duration-curtain: 1.15s;
-  --delay-film: 70ms;
-  --ease-exit: cubic-bezier(0.55, 0, 0.78, 0);
+  --duration-curtain: 650ms;
 }

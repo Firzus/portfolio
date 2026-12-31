@@ -17,6 +17,13 @@
   position: absolute;
   inset: 0;
   z-index: -10;
+  /* A static overlay avoids masking the full animated canvas on every frame. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(140% 120% at 80% 120%, transparent 25%, var(--color-surface) 78%);
+  }
 }
 .content {
   display: grid;
@@ -95,5 +102,6 @@
 .mark {
   height: auto;
   width: 100%;
-  fill: color-mix(in oklab, var(--color-ink) 25%, transparent);
+  color: var(--color-ink);
+  fill-opacity: 0.25;
 }

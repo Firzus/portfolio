@@ -247,6 +247,11 @@ html {
   [data-drop] {
     animation: drop-shape var(--duration-drop) ease-in-out infinite alternate;
   }
+  /* border-radius animates on the main thread; pause off-screen drops so they never wake up
+     style recalc or paint while scrolling elsewhere on the page. */
+  [data-drop]:has(> [data-scene][data-offscreen]) {
+    animation-play-state: paused;
+  }
   :is([data-intent], [data-step]):nth-child(5n + 2) [data-drop] {
     animation-delay: -2.3s;
   }
@@ -482,17 +487,6 @@ html.js [data-slot="carousel-viewport"]::-webkit-scrollbar {
     scale: 1.16;
     translate: 7% 0;
   }
-}
-
-/*
- * The footer's liquid shows only as a glow rising from the bottom right, so the links above stay
- * on a calm ground; the name melts into it, fading out toward its foot.
- */
-[data-footer-glow] {
-  mask-image: radial-gradient(140% 120% at 80% 120%, black 25%, transparent 78%);
-}
-[data-footer-name] svg {
-  mask-image: linear-gradient(to bottom, black 10%, transparent 100%);
 }
 
 @property --pour-radius {
