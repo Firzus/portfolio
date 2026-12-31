@@ -1,5 +1,5 @@
 import styles from "./ShaderLayer.module.css";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { loaderDone } from "../../../lib/motion";
 import { cn } from "../../../lib/utils";
 import type { Scene } from "./scenes";
@@ -18,17 +18,50 @@ interface ShaderLayerProps {
 /**
  * A decorative shader filling its positioned parent. Rendered by the server, without scripts,
  * under reduced motion or without a usable GPU, it stays the static fill the stylesheet gives its
- * scene; the canvas fades in over that fill once its first frame is ready. It starts only after
- * the loading screen, whose animation the shader compilation would make stutter.
+ * scene; the canvas fades in over that fill once its first frame is ready.
  */
 export function ShaderLayer({ scene, hover = false, className }: ShaderLayerProps) {
+  const layer = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => {
+    const element = layer.current;
+    if (!element) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Compiling every scene at loader exit can stall the first wheel or touch gesture.
+    let timer: number;
+    const defer = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        stop();
+        setLive(true);
+      }, 200);
+    };
+    const cancelStart = () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", defer);
+    };
+    const stop = () => {
+      cancelStart();
+      observer.disconnect();
+    };
+    const observer = new IntersectionObserver((entries) => {
+      if (!active || reduced.matches) return;
+      if (entries.at(-1)?.isIntersecting) {
+        window.addEventListener("scroll", defer, { passive: true });
+        defer();
+      } else {
+        cancelStart();
+      }
+    });
     const sync = () => {
-      setLive(!reduced.matches);
-      if (reduced.matches) setReady(false);
+      if (reduced.matches) {
+        stop();
+        setLive(false);
+        setReady(false);
+      } else {
+        observer.observe(element);
+      }
     };
     let active = true;
     void loaderDone.then(() => {
@@ -38,12 +71,14 @@ export function ShaderLayer({ scene, hover = false, className }: ShaderLayerProp
     });
     return () => {
       active = false;
+      stop();
       reduced.removeEventListener("change", sync);
     };
   }, []);
 
   return (
     <div
+      ref={layer}
       aria-hidden="true"
       data-scene={scene}
       data-state={ready ? "ready" : undefined}

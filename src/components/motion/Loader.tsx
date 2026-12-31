@@ -26,8 +26,6 @@ function wavePath(width: number, amplitude: number) {
 const scale = Math.min(1000 / nameMark.width, 200 / nameMark.height);
 const fit = `translate(${((1000 - nameMark.width * scale) / 2).toFixed(1)} ${((200 - nameMark.height * scale) / 2).toFixed(1)}) scale(${scale.toFixed(4)})`;
 
-const curtain = "M 0 0 L 100 0 L 100 100 C 66 100 33 100 0 100 Z";
-
 /** Drops orbiting the central one; their speeds and phases are set in global.css. */
 const drops = [
   { r: 20, orbit: 52 },
@@ -49,7 +47,7 @@ export function Loader() {
     }
     const counter = el.querySelector("[data-slot='loader-count']");
     const signature = el.querySelector<SVGSVGElement>("[data-slot='loader-signature']");
-    const film = el.querySelector("[data-slot='loader-film']");
+    const canvas = el.querySelector("[data-slot='loader-curtain']");
     const names = el.querySelectorAll<SVGPathElement>("[data-slot='loader-name']");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
@@ -72,7 +70,7 @@ export function Loader() {
     };
     // The root animation is the failsafe if resources never finish loading.
     const onEnd = (event: AnimationEvent) => {
-      if (event.target === film || event.target === el) finish();
+      if (event.target === canvas || event.target === el) finish();
     };
     el.addEventListener("animationend", onEnd);
     reduced.addEventListener("change", finish);
@@ -112,10 +110,13 @@ export function Loader() {
 
   return (
     <div ref={root} data-slot="loader" aria-hidden="true" className={styles.loader}>
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={styles.canvas}>
-        {/* Two layers drain one after the other: the ground first, then an accent film under it. */}
-        <path data-slot="loader-film" d={curtain} className={styles.drop} />
-        <path data-slot="loader-curtain" d={curtain} className={styles.hole} />
+      <svg
+        data-slot="loader-curtain"
+        viewBox="0 0 100 120"
+        preserveAspectRatio="none"
+        className={styles.canvas}
+      >
+        <path d="M0 0 H100 V100 C70 126 30 126 0 100 Z" />
       </svg>
       <div data-slot="loader-content" className={styles.content}>
         <svg data-slot="loader-drops" viewBox="0 0 200 200" className={styles.orbit}>
