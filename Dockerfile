@@ -21,5 +21,5 @@ COPY --from=build --chown=node:node /app/.output ./.output
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT + '/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+  CMD ["node", "-e", "require('node:http').get('http://127.0.0.1:' + process.env.PORT + '/', r => { r.resume(); r.on('end', () => process.exit(r.statusCode === 200 ? 0 : 1)) })"]
 CMD ["node", ".output/server/index.mjs"]
