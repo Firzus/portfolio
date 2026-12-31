@@ -2,6 +2,7 @@
 
 - Use Vite+ (`vp`) for development and checks. Consult the [documentation](https://viteplus.dev/llms-full.txt) before changing tooling or configuration.
 - Check current documentation before using TanStack Start, TanStack Router, UI SDK or Paraglide JS APIs.
+- To deploy, build `portfolio:<short-sha>` from a Git archive on `lprieu`, test `/` and `/en/` locally on the server, update `PORTFOLIO_IMAGE` in `/srv/portfolio/.env`, run `docker compose up -d --wait` there and verify both paths on https://portfolio.lprieu.dev. To roll back, restore the previous image tag and rerun Compose.
 
 ## UI
 
