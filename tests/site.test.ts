@@ -6,6 +6,29 @@ import { alternates, useTestServer } from "./server";
 const site = "https://portfolio.lprieu.dev";
 const { get, page, stylesheets, expectPicture } = useTestServer();
 
+test("revalidates public HTML separately for each locale", async () => {
+  const home = await get("/");
+  const etag = home.headers.get("etag");
+  expect(etag).toBeTruthy();
+  await home.text();
+  const headers = { "if-none-match": etag! };
+  const repeat = await fetch(home.url, { headers });
+  expect(repeat.status).toBe(304);
+  expect(await repeat.text()).toBe("");
+  const english = await fetch(new URL("/en/", home.url), { headers });
+  expect(english.status).toBe(200);
+  expect(await english.text()).toContain('<html lang="en"');
+  for (const name of ["cookie", "authorization"]) {
+    const response = await fetch(home.url, { headers: { ...headers, [name]: "test" } });
+    expect(response.status).toBe(200);
+    expect(response.headers.has("etag")).toBe(false);
+    await response.body?.cancel();
+  }
+  const query = await get("/?ref=test");
+  expect(query.headers.has("etag")).toBe(false);
+  await query.body?.cancel();
+});
+
 const pages = [
   {
     path: "/",
