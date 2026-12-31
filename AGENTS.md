@@ -2,7 +2,13 @@
 
 - Use Vite+ (`vp`) for development and checks. Consult the [documentation](https://viteplus.dev/llms-full.txt) before changing tooling or configuration.
 - Check current documentation before using TanStack Start, TanStack Router, UI SDK or Paraglide JS APIs.
-- To deploy, build `portfolio:<short-sha>` from a Git archive on `lprieu`, test `/` and `/en/` locally on the server, update `PORTFOLIO_IMAGE` in `/srv/portfolio/.env`, run `docker compose up -d --wait` there and verify both paths on https://portfolio.lprieu.dev. To roll back, restore the previous image tag and rerun Compose.
+
+## Production deployment
+
+- Run `vp check`, `vp test --project unit` and `vp test --project site` before opening a PR. Squash merge into `main` to release.
+- On pushes to `main`, GitHub Actions waits for Check, Build and test, and Docker image to pass. Deploy signs a Coolify webhook with `COOLIFY_WEBHOOK_SECRET` for the tested commit. Keep direct GitHub push webhooks disconnected so they cannot bypass CI. Manual CI runs only run checks.
+- A successful Deploy job means Coolify accepted the request. In Coolify under Portfolio → production → portfolio → Deployments, verify the commit, completed rollout and healthy container. Check https://portfolio.lprieu.dev/ and https://portfolio.lprieu.dev/en/ before reporting success.
+- If CI fails, fix the failure through a PR. If a release breaks production, use Coolify's Rollback to restore the previous healthy image, verify both pages and revert or fix the change on `main` through a PR.
 
 ## UI
 
