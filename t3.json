@@ -1,0 +1,54 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "scripts": [
+    {
+      "name": "Setup worktree",
+      "icon": "configure",
+      "command": "pwsh -NoProfile -Command '& (Join-Path $env:T3CODE_PROJECT_ROOT scripts/setup.ps1) -T3'",
+      "runOnWorktreeCreate": true,
+      "async": false
+    },
+    {
+      "name": "Development",
+      "command": "vp dev",
+      "icon": "play",
+      "stopOnSettle": true
+    },
+    {
+      "name": "Translations",
+      "command": "vp run check:translations",
+      "icon": "lint",
+      "stopOnSettle": true
+    },
+    {
+      "name": "Build",
+      "command": "vp run build",
+      "icon": "build",
+      "stopOnSettle": true
+    },
+    {
+      "name": "Validation",
+      "command": "vp check",
+      "icon": "lint",
+      "stopOnSettle": true
+    },
+    {
+      "name": "Unit tests",
+      "command": "vp test --project unit",
+      "icon": "test",
+      "stopOnSettle": true
+    },
+    {
+      "name": "Site tests",
+      "command": "vp test --project site",
+      "icon": "test",
+      "stopOnSettle": true
+    },
+    {
+      "name": "Settle worktree",
+      "icon": "configure",
+      "command": "pwsh -NoProfile -Command '& (Join-Path $env:T3CODE_PROJECT_ROOT scripts/archive.ps1) -T3'",
+      "runOnSettle": true
+    }
+  ]
+}
