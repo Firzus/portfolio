@@ -1,15 +1,15 @@
 #requires -Version 7.4
 [CmdletBinding()]
-param([switch]$DryRun, [switch]$Orca)
+param([switch]$DryRun, [switch]$Orca, [switch]$T3)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $root = Split-Path -Parent $PSScriptRoot
-if ($Orca) {
-    # Orca may start from a remote branch that predates the versioned hooks.
+if ($Orca -or $T3) {
+    # A worktree may start from a remote branch that predates the versioned hooks.
     $checkout = $PWD.Path
     $common = git -C $root rev-parse --path-format=absolute --git-common-dir
     $actual = git -C $checkout rev-parse --path-format=absolute --git-common-dir
-    if (!$common -or $LASTEXITCODE -or $actual -ne $common -or
+    if (!$common -or $LASTEXITCODE -or $actual -cne $common -or
         !(Test-Path -LiteralPath "$checkout/.git" -PathType Leaf)) {
         throw 'Expected a linked worktree of this repository.'
     }
